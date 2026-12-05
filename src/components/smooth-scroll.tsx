@@ -21,7 +21,12 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     if (!isIntroDone()) lenis.stop()
     const stop = () => lenis.stop()
     const start = () => lenis.start()
-    const scrollTo = (e: Event) => lenis.scrollTo((e as CustomEvent<number | string>).detail ?? 0)
+    // detail: a position/selector/element, or { target, offset }
+    const scrollTo = (e: Event) => {
+      const d = (e as CustomEvent).detail
+      if (d && typeof d === "object" && "target" in d) lenis.scrollTo(d.target, { offset: d.offset ?? 0 })
+      else lenis.scrollTo(d ?? 0)
+    }
     window.addEventListener("lenis:scrollTo", scrollTo)
     window.addEventListener("lenis:stop", stop)
     window.addEventListener("lenis:start", start)

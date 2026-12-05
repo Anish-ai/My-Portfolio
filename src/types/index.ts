@@ -17,6 +17,16 @@ export type ProjectType = {
   status?: string
   /** A short handwritten aside shown next to the title. */
   note?: string
+  /** One or two sentences for the showcase (the full description stays for the terminal). */
+  summary: string
+  /** The single number or phrase that sells the project. */
+  headline: { value: string; label: string }
+  /** Supporting facts shown as small stat pills. */
+  stats?: string[]
+  /** "browser" wraps real screenshots in a browser window; "art" suits designed promo images. */
+  frame: "browser" | "art"
+  /** Glow colour behind the showcase image, picked from the project's artwork. */
+  accent: string
 }
 
 export type SkillType = {

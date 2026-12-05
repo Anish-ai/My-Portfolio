@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <SmoothScroll>
       <IntroGreeting />
-      <main className="min-h-screen bg-background text-foreground overflow-hidden">
+      <main className="min-h-screen bg-background text-foreground overflow-x-clip">
         <CustomCursor />
         <Flashlight />
         <ScrollGauge />
