@@ -6,19 +6,22 @@ import { MeshDistortMaterial, Float } from "@react-three/drei"
 import * as THREE from "three"
 import { useColor } from "@/context/color-context"
 import { THEME_COLORS } from "@/lib/constants"
+import { useTheme } from "next-themes"
 
 function FloatingMesh({ 
   position, 
   color, 
   speed, 
   factor, 
-  scale 
+  scale,
+  light,
 }: { 
   position: [number, number, number], 
   color: string, 
   speed: number, 
   factor: number, 
-  scale: number 
+  scale: number,
+  light: boolean,
 }) {
   const meshRef = useRef<THREE.Mesh>(null)
   const [hovered, setHover] = useState(false)
@@ -49,14 +52,15 @@ function FloatingMesh({
         onPointerOut={() => setHover(false)}
       >
         <icosahedronGeometry args={[1, 0]} />
+        {/* Dark: glossy metal. Light: soft frosted tint (metal turns muddy grey on white). */}
         <MeshDistortMaterial
-          color={hovered ? "#ffffff" : color} // Hover white for reaction
+          color={hovered ? (light ? color : "#ffffff") : color}
           distort={0.4}
           speed={2}
-          roughness={0}
-          metalness={0.5}
+          roughness={light ? 0.45 : 0}
+          metalness={light ? 0 : 0.5}
           transparent
-          opacity={0.5}
+          opacity={light ? (hovered ? 0.45 : 0.22) : 0.5}
         />
       </mesh>
     </Float>
@@ -65,6 +69,8 @@ function FloatingMesh({
 
 export default function FloatingShapes() {
   const { colorTheme } = useColor()
+  const { resolvedTheme } = useTheme()
+  const light = resolvedTheme === "light"
 
   // Generate random shapes
   const shapes = useMemo(() => {
@@ -98,12 +104,12 @@ export default function FloatingShapes() {
             We'll place this behind the text.
         */}
       <Canvas eventSource={typeof window !== 'undefined' ? document.body : undefined}>
-        <ambientLight intensity={1} />
+        <ambientLight intensity={light ? 2 : 1} />
         <pointLight position={[10, 10, 10]} intensity={1.5} />
         <pointLight position={[-10, -10, -10]} intensity={0.5} />
         
         {shapes.map((props, i) => (
-          <FloatingMesh key={i} {...props} />
+          <FloatingMesh key={i} {...props} light={light} />
         ))}
       </Canvas>
     </div>

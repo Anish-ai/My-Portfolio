@@ -16,6 +16,9 @@ export default {
       }
     },
     extend: {
+      fontFamily: {
+        hand: ['var(--font-hand)', 'cursive'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -55,22 +58,6 @@ export default {
         'gradient-x': {
           '0%, 100%': { backgroundSize: '200% 200%', backgroundPosition: 'left center' },
           '50%': { backgroundSize: '200% 200%', backgroundPosition: 'right center' },
-        },
-        'accordion-down': {
-          from: {
-            height: '0'
-          },
-          to: {
-            height: 'var(--radix-accordion-content-height)'
-          }
-        },
-        'accordion-up': {
-          from: {
-            height: 'var(--radix-accordion-content-height)'
-          },
-          to: {
-            height: '0'
-          }
         },
         'cursor-pulse': {
           '0%, 100%': {
@@ -113,12 +100,10 @@ export default {
       },
       animation: {
         'gradient-x': 'gradient-x 5s ease infinite',
-        'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out',
         'cursor-pulse': 'cursor-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'cursor-rotate': 'cursor-rotate 8s linear infinite',
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [],
 } satisfies Config;

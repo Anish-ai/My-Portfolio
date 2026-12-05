@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, useCallback } from "react"
-import { motion, useSpring, useTransform, useMotionValue, useMotionTemplate, MotionValue, AnimatePresence } from "framer-motion"
+import { motion, useSpring, useTransform, useMotionValue, useMotionTemplate, MotionValue } from "framer-motion"
 import Typed from "typed.js"
 import Image from "next/image"
 import { personalInfo } from "@/data/personal-info"
@@ -11,6 +11,9 @@ import FloatingShapes from "./ui/floating-shapes"
 import MagneticButton from "./ui/magnetic-button"
 import gsap from "gsap"
 import { useGSAP } from "@gsap/react"
+import { isIntroDone } from "./intro-greeting"
+import LiveStatus from "./live-status"
+import { MarginNote } from "./ui/scribble"
 
 // Robust DisplayValue component that updates text directly via ref
 const DisplayValue = ({ value }: { value: MotionValue<number> }) => {
@@ -37,103 +40,6 @@ const DisplayValue = ({ value }: { value: MotionValue<number> }) => {
   return <span ref={ref} className="tabular-nums" />
 }
 
-const SystemMonitor = ({ expanded, onToggle }: { expanded: boolean; onToggle: () => void }) => {
-    const [stats, setStats] = useState({
-        fps: 60,
-        memory: 40,
-        latency: 24,
-        uptime: 0,
-        packets: 1024,
-        netSpeed: 2400
-    })
-
-
-
-  // FPS Counter
-  useEffect(() => {
-      let frameCount = 0
-        let lastTime = performance.now()
-        let rafId: number
-
-        // FPS Counter
-        const calcFps = () => {
-            const now = performance.now()
-            frameCount++
-            if (now - lastTime >= 1000) {
-                setStats(prev => ({
-                    ...prev,
-                    fps: frameCount,
-                    // Simulate fluctuating memory/latency
-                    memory: Math.min(100, Math.max(20, prev.memory + (Math.random() - 0.5) * 5)),
-                    latency: Math.max(10, prev.latency + (Math.floor(Math.random() * 5) - 2)),
-                    packets: prev.packets + Math.floor(Math.random() * 50),
-                    netSpeed: Math.max(100, prev.netSpeed + (Math.random() - 0.5) * 500),
-                    uptime: prev.uptime + 1
-                }))
-                frameCount = 0
-                lastTime = now
-            }
-            rafId = requestAnimationFrame(calcFps)
-        }
-        rafId = requestAnimationFrame(calcFps)
-
-        return () => cancelAnimationFrame(rafId)
-    }, [])
-
-    return (
-        <div className="flex flex-col gap-1 tracking-wider transition-all duration-300">
-            <div className="flex items-center justify-between gap-4">
-                 <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                    <span className="font-bold text-green-700 dark:text-green-400">SYS.ONLINE</span>
-                 </div>
-                 <button 
-                    onClick={onToggle}
-                    className="text-[10px] text-primary/70 dark:text-primary/80 hover:text-black dark:hover:text-white cursor-pointer hover:bg-primary/20 px-1 rounded transition-colors"
-                 >
-                    [{expanded ? "-" : "+"}]
-                 </button>
-            </div>
-            
-            <AnimatePresence>
-            {expanded && (
-                <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="overflow-hidden mt-2"
-                >
-                    <div className="grid grid-cols-[60px_1fr] gap-x-2 gap-y-1 text-[10px]">
-                        <span className="text-primary/80">FPS</span>
-                        <span className="text-primary">{stats.fps}</span>
-                        
-                        <span className="text-primary/80">MEM</span>
-                        <span className="text-primary">{stats.memory.toFixed(1)}%</span>
-                        
-                        <span className="text-primary/80">PING</span>
-                        <span className="text-primary">{stats.latency}ms</span>
-
-                        <span className="text-primary/80">NET</span>
-                        <span className="text-primary">{(stats.netSpeed / 1000).toFixed(1)} Gbps</span>
-
-                        <span className="text-primary/80">PKTS</span>
-                        <span className="text-primary">{stats.packets}</span>
-
-                        <span className="text-primary/80">UPTIME</span>
-                        <span className="text-primary">00:00:{stats.uptime.toString().padStart(2, '0')}</span>
-                    </div>
-
-                    <div className="mt-2 pt-2 border-t border-primary/20 text-[8px] text-primary font-mono">
-                        PID: {Math.random().toString(16).substr(2, 6).toUpperCase()}
-                    </div>
-                </motion.div>
-            )}
-            </AnimatePresence>
-        </div>
-    )
-}
-
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null)
   const typedEl = useRef<HTMLSpanElement>(null)
@@ -141,6 +47,16 @@ export default function Hero() {
   const collabHubRef = useRef<HTMLDivElement>(null)
   const [isMounted, setIsMounted] = useState(false)
   const [isMonitorExpanded, setIsMonitorExpanded] = useState(false)
+  const [introDone, setIntroDone] = useState(false)
+
+  // Hold the entrance animation until the greeting curtain has lifted.
+  useEffect(() => {
+    if (isIntroDone()) { setIntroDone(true); return }
+    const done = () => setIntroDone(true)
+    window.addEventListener("intro:done", done)
+    const fallback = setTimeout(done, 5000)
+    return () => { window.removeEventListener("intro:done", done); clearTimeout(fallback) }
+  }, [])
 
   /* Scramble Logic */
   const [displayText, setDisplayText] = useState(personalInfo.name)
@@ -167,8 +83,8 @@ export default function Hero() {
   }, []);
 
   useEffect(() => {
-    scrambleText();
-  }, [scrambleText]);
+    if (introDone) scrambleText();
+  }, [scrambleText, introDone]);
 
   /* Tech Spotlight Logic */
   const imgX = useMotionValue(0);
@@ -232,7 +148,7 @@ export default function Hero() {
 
   // GSAP Animations
   useGSAP(() => {
-    if (!isMounted) return;
+    if (!isMounted || !introDone) return;
     const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
     // Animate name characters
@@ -269,7 +185,7 @@ export default function Hero() {
         duration: 0.8,
         ease: "power2.out",
       }, "-=0.5");
-  }, { scope: containerRef, dependencies: [isMounted] })
+  }, { scope: containerRef, dependencies: [isMounted, introDone] })
 
   const handleEmailClick = () => {
     if (personalInfo.email) window.location.href = `mailto:${personalInfo.email}`
@@ -334,17 +250,17 @@ export default function Hero() {
          {isMounted && (
              <>
                  <motion.div 
-                    className="absolute top-20 left-6 md:left-10 text-xs font-mono text-primary/80/80 bg-background/40 backdrop-blur-md p-4 rounded border border-primary/20 pointer-events-auto" 
+                    className="absolute top-28 left-6 md:left-10 text-xs font-mono text-primary/80/80 bg-background/40 backdrop-blur-md p-4 rounded border border-primary/20 pointer-events-auto" 
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 1 }}
                     style={{ x: hudX }}
                  >
-                    <SystemMonitor expanded={isMonitorExpanded} onToggle={() => setIsMonitorExpanded(!isMonitorExpanded)} />
+                    <LiveStatus expanded={isMonitorExpanded} onToggle={() => setIsMonitorExpanded(!isMonitorExpanded)} />
                  </motion.div>
                  
                  <motion.div 
-                    className="absolute bottom-20 right-6 md:right-10 text-xs font-mono text-primary text-right pointer-events-auto"
+                    className="hidden md:block absolute bottom-20 right-6 md:right-10 text-xs font-mono text-primary text-right pointer-events-auto"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 1 }}
@@ -475,6 +391,11 @@ export default function Hero() {
             }}
           >
             <div ref={profileImageRef} className="relative w-56 h-56 md:w-72 md:h-72 flex items-center justify-center">
+               {introDone && (
+                 <MarginNote arrow="down-right" rotate={-8} delay={1.6} className="hidden md:inline-flex absolute -left-44 -top-10 z-40">
+                   hi, that&apos;s me!
+                 </MarginNote>
+               )}
                
                {/* Tech Reticle Ring */}
                <motion.div 

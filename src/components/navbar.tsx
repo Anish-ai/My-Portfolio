@@ -3,7 +3,8 @@
 import { useState } from "react"
 import { Link as ScrollLink } from "react-scroll"
 import { Menu, X } from "lucide-react"
-import { motion, useScroll, useTransform } from "framer-motion"
+import { motion } from "framer-motion"
+import LiquidGlass from "./ui/liquid-glass"
 import ThreeLogo from "./ui/three-logo"
 import MagneticButton from "./ui/magnetic-button"
 import GlitchText from "./ui/glitch-text"
@@ -22,29 +23,12 @@ import ThemePalette from "./ui/theme-palette"
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
-  const { scrollY } = useScroll()
-  
-  // Enhanced smooth glassmorphism transitions
-  // Note: We use fixed colors here for the glass effect, but mostly relies on the class styles for theme
-  const backdropBlur = useTransform(scrollY, [0, 100], ["blur(0px)", "blur(12px)"])
-
 
   return (
-    <motion.nav
-      className="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-background/0 data-[scrolled=true]:bg-background/60"
-      style={{
-        backdropFilter: backdropBlur,
-      }}
-    >
-        {/* Scanning Line Effect at bottom of nav */}
-        <motion.div 
-            className="absolute bottom-0 left-0 h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent w-full"
-            animate={{ x: ['-100%', '100%'] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-            style={{ opacity: useTransform(scrollY, [0, 50], [0, 0.5]) }}
-        />
-
-      <div className="container mx-auto px-4 py-2 flex justify-between items-center relative z-20">
+    <nav className="fixed top-0 left-0 right-0 z-50 px-3 pt-3 pointer-events-none">
+      {/* Floating liquid-glass pill: bends whatever scrolls beneath it */}
+      <LiquidGlass className="pointer-events-auto relative z-50 mx-auto max-w-6xl">
+      <div className="px-3 md:px-4 py-1 flex justify-between items-center">
         {/* 3D Logo */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
@@ -117,6 +101,7 @@ export default function Navbar() {
           </MagneticButton>
         </div>
       </div>
+      </LiquidGlass>
 
       {/* Mobile Navigation Menu */}
       {isOpen && (
@@ -125,7 +110,7 @@ export default function Navbar() {
           animate={{ opacity: 1, height: "100vh" }}
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="md:hidden fixed inset-0 top-[60px] bg-background/95 backdrop-blur-xl border-t border-primary/20 overflow-hidden z-40"
+          className="md:hidden fixed inset-0 pt-20 bg-background/95 backdrop-blur-xl overflow-hidden z-40 pointer-events-auto"
         >
           {/* Tech decoration mobile */}
           <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
@@ -154,6 +139,6 @@ export default function Navbar() {
           </div>
         </motion.div>
       )}
-    </motion.nav>
+    </nav>
   )
 }

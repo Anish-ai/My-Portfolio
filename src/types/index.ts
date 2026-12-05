@@ -9,10 +9,14 @@ export type ProjectType = {
     github?: string
     playstore?: string
     appstore?: string
+    docs?: string
   }
   description: string
   thumbnail: string
+  date?: string
   status?: string
+  /** A short handwritten aside shown next to the title. */
+  note?: string
 }
 
 export type SkillType = {
@@ -21,6 +25,8 @@ export type SkillType = {
   proficiency: "Beginner" | "Intermediate" | "Advanced"
   percentage: number
   description?: string
+  /** The icon is drawn in white, so flip it to black on light backgrounds. */
+  invertInLight?: boolean
 }
 
 export type SocialLinkType = {

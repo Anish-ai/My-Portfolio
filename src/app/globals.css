@@ -130,21 +130,63 @@
   --glitch-color-2: 243, 75, 59;
 }
 
-/* DARK MODE OVERRIDES */
-[data-color="crimson"] .dark {
+/* DARK MODE OVERRIDES (data-color and .dark both live on <html>) */
+.dark[data-color="crimson"] {
   --primary: 0 72% 51%;
 }
 
-[data-color="emerald"] .dark {
+.dark[data-color="emerald"] {
   --primary: 142 71% 45%;
 }
 
-[data-color="amber"] .dark {
+.dark[data-color="amber"] {
   --primary: 38 92% 50%;
 }
 
-[data-color="royal"] .dark {
+.dark[data-color="royal"] {
   --primary: 221 83% 53%;
+}
+
+/* ── LIGHT MODE ─────────────────────────────────────────────
+   The 500-shade accents are tuned for black; on white they wash out.
+   Light mode uses deeper shades of the same hues so text and chips stay legible,
+   and a soft off-white page so white cards read as surfaces. */
+:root:not(.dark) {
+  --background: 220 23% 97%;
+  --foreground: 222 30% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 30% 10%;
+  --secondary: 220 16% 93%;
+  --secondary-foreground: 222 30% 12%;
+  --muted: 220 16% 93%;
+  --muted-foreground: 220 10% 38%;
+  --border: 220 14% 86%;
+  --input: 220 14% 86%;
+
+  /* Cyber: cyan-700 / violet-600 */
+  --primary: 192 85% 31%;
+  --accent: 262 70% 50%;
+  --ring: 192 85% 31%;
+}
+:root:not(.dark)[data-color="crimson"] {
+  --primary: 0 72% 42%;
+  --accent: 21 90% 42%;
+  --ring: 0 72% 42%;
+}
+:root:not(.dark)[data-color="emerald"] {
+  --primary: 152 76% 26%;
+  --accent: 85 78% 28%;
+  --ring: 152 76% 26%;
+}
+:root:not(.dark)[data-color="amber"] {
+  --primary: 28 90% 36%;
+  --accent: 35 92% 33%;
+  --ring: 28 90% 36%;
+}
+:root:not(.dark)[data-color="royal"] {
+  --primary: 224 76% 45%;
+  --accent: 243 65% 52%;
+  --ring: 224 76% 45%;
 }
 
 body {
@@ -447,4 +489,53 @@ Appending Hologram Profile CSS to globals.css
 
 .animate-spin-slow {
   animation: spin-slow 10s linear infinite;
+}
+/* ── Liquid glass ─────────────────────────────────────────── */
+.liquid-glass {
+  background: hsl(var(--background) / 0.18);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 0 rgb(255 255 255 / 0.06),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 10px 40px -12px rgb(0 0 0 / 0.45);
+}
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+    180px circle at var(--glass-x, 50%) var(--glass-y, -40px),
+    hsl(var(--primary) / 0.16),
+    transparent 70%
+  );
+}
+:root:not(.dark) .liquid-glass {
+  background: hsl(var(--background) / 0.35);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.7),
+    inset 0 0 0 1px rgb(0 0 0 / 0.06),
+    0 10px 40px -16px rgb(0 0 0 / 0.25);
+}
+
+/* ── Scroll gauge liquid ──────────────────────────────────── */
+@keyframes gauge-wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(20px); }
+}
+.gauge-wave-front { animation: gauge-wave 1.6s linear infinite; }
+.gauge-wave-back { animation: gauge-wave 2.6s linear infinite reverse; }
+
+/* ── Light-mode surfaces ──────────────────────────────────────
+   Translucent dark-mode cards vanish on an off-white page; in light mode
+   they become solid white sheets with a soft shadow. :where() keeps the
+   specificity low so hover borders still win. */
+:where(:root:not(.dark)) .surface {
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--border));
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 10px 30px -14px rgb(15 23 42 / 0.14);
 }

@@ -88,6 +88,23 @@ const MagneticIcon = ({ children }: { children: React.ReactNode }) => {
 }
 
 import GlitchText from "@/components/ui/glitch-text"
+import { MarginNote } from "@/components/ui/scribble"
+import { useLocalTime } from "@/components/live-status"
+import { toggleFlashlight } from "@/components/flashlight"
+
+/** A handwritten line that knows what time it is where I am. */
+function ReplyNote() {
+    const local = useLocalTime(personalInfo.timeZone)
+    if (!local) return null
+    const asleep = local.hour >= 23 || local.hour < 7
+    return (
+        <MarginNote rotate={-2} wrap>
+            {asleep
+                ? `it's ${local.time} here, so I'll reply in the morning :)`
+                : `it's ${local.time} here, say hi!`}
+        </MarginNote>
+    )
+}
 
 // --- MAIN FOOTER ---
 
@@ -113,7 +130,7 @@ export default function Footer() {
                     initial={{ opacity: 0, y: 50 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="bg-card/40 backdrop-blur-xl border border-border/30 rounded-2xl p-8 md:p-12 mb-12 shadow-[0_0_50px_var(--primary)] shadow-primary/10 relative overflow-hidden"
+                    className="surface bg-card/40 backdrop-blur-xl border border-border/30 rounded-2xl p-8 md:p-12 mb-12 shadow-[0_0_50px_var(--primary)] shadow-primary/10 relative overflow-hidden"
                 >
                     {/* Panel Decor */}
                     <div className="absolute top-0 right-0 p-4 opacity-20">
@@ -134,6 +151,7 @@ export default function Footer() {
                             <p className="text-zinc-600 dark:text-muted-foreground leading-relaxed max-w-sm font-light">
                                 {personalInfo.footerBio}
                             </p>
+                            <ReplyNote />
                             
                             {/* Status Indicators */}
                             <div className="flex gap-4 pt-4">
@@ -194,10 +212,13 @@ export default function Footer() {
                     <div>
                         © {new Date().getFullYear()} {personalInfo.name.toUpperCase()} {"// ALL RIGHTS RESERVED"}
                     </div>
-                    <div className="flex gap-4 mt-2 md:mt-0">
-                         <span>SECURE PROTOCOL</span>
-                         <span>ENCRYPTED</span>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={toggleFlashlight}
+                        className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline-flex mt-2 md:mt-0 items-center gap-1.5 font-hand text-base normal-case tracking-normal text-amber-600/80 dark:text-amber-300/70 hover:text-amber-500 dark:hover:text-amber-200 transition-colors"
+                    >
+                        psst… press <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-current">L</kbd> for lights out
+                    </button>
                 </div>
 
             </div>

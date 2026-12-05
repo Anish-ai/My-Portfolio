@@ -1,13 +1,16 @@
 "use client"
 
 import { motion } from "framer-motion"
+import FollowText from "@/components/ui/follow-text"
+import { MarginNote, ScribbleCircle } from "@/components/ui/scribble"
 import { achievements } from "@/data/achievements"
-import { ExternalLink, Award, Trophy, Code2, Bitcoin } from "lucide-react"
+import { ExternalLink, Award, Trophy, Code2, Bitcoin, GraduationCap } from "lucide-react"
 
 const categoryConfig: Record<string, { accent: string; icon: typeof Trophy; label: string }> = {
-  cp: { accent: "text-cyan-400 border-cyan-400/40 bg-cyan-400/10", icon: Code2, label: "COMPETITIVE PROGRAMMING" },
-  hackathon: { accent: "text-amber-400 border-amber-400/40 bg-amber-400/10", icon: Trophy, label: "HACKATHON" },
-  program: { accent: "text-violet-400 border-violet-400/40 bg-violet-400/10", icon: Bitcoin, label: "OPEN SOURCE" },
+  cp: { accent: "text-cyan-700 border-cyan-500/40 bg-cyan-500/10 dark:text-cyan-400", icon: Code2, label: "COMPETITIVE PROGRAMMING" },
+  hackathon: { accent: "text-amber-700 border-amber-500/40 bg-amber-500/10 dark:text-amber-400", icon: Trophy, label: "HACKATHON" },
+  program: { accent: "text-violet-700 border-violet-500/40 bg-violet-500/10 dark:text-violet-400", icon: Bitcoin, label: "OPEN SOURCE" },
+  academic: { accent: "text-emerald-700 border-emerald-500/40 bg-emerald-500/10 dark:text-emerald-400", icon: GraduationCap, label: "ACADEMIC" },
 }
 
 export default function Achievements() {
@@ -26,9 +29,9 @@ export default function Achievements() {
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground font-mono tracking-tighter"
+          className="text-4xl md:text-6xl font-black font-mono tracking-tighter"
         >
-          ACHIEVEMENT_REGISTRY
+          <FollowText text="ACHIEVEMENT_REGISTRY" letterClassName="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground" />
         </motion.h2>
         <div className="flex items-center justify-center gap-4 mt-2">
           <div className="h-[1px] w-12 bg-primary/50" />
@@ -52,7 +55,7 @@ export default function Achievements() {
                 viewport={{ once: true, margin: "-30px" }}
                 transition={{ duration: 0.5, delay: index * 0.08 }}
                 whileHover={{ scale: 1.015 }}
-                className="group relative bg-card/30 backdrop-blur-sm border border-border/30 hover:border-primary/40 rounded-lg overflow-hidden transition-all duration-300"
+                className="group relative surface bg-card/30 backdrop-blur-sm border border-border/30 hover:border-primary/40 rounded-lg overflow-hidden transition-all duration-300"
               >
                 {/* Left accent bar */}
                 <div className={`absolute left-0 top-0 bottom-0 w-[3px] ${config.accent.split(' ')[1]} transition-all group-hover:w-[4px]`} />
@@ -64,7 +67,8 @@ export default function Achievements() {
                 <div className="flex items-start gap-4 p-5 pl-6">
                   {/* Metric Block */}
                   <div className="shrink-0 flex flex-col items-center">
-                    <div className={`w-16 h-16 md:w-20 md:h-20 rounded-lg border ${config.accent} flex items-center justify-center`}>
+                    <div className={`relative w-16 h-16 md:w-20 md:h-20 rounded-lg border ${config.accent} flex items-center justify-center`}>
+                      {item.note && <ScribbleCircle className="-left-2.5 -top-2.5 w-[calc(100%+1.25rem)] h-[calc(100%+1.25rem)]" delay={0.3 + index * 0.08} />}
                       <span className="text-[10px] md:text-lg font-black font-mono leading-tight text-center px-2 py-0.5 break-words whitespace-normal">
                         {item.metric}
                       </span>
@@ -123,6 +127,12 @@ export default function Achievements() {
                     )}
                   </div>
                 </div>
+
+                {item.note && (
+                  <MarginNote arrow="left" arrowFirst rotate={-5} delay={0.5 + index * 0.08} className="absolute top-3 right-4">
+                    {item.note}
+                  </MarginNote>
+                )}
 
                 {/* Bottom accent line */}
                 <div className="h-[1px] bg-gradient-to-r from-transparent via-primary/20 to-transparent group-hover:via-primary/50 transition-all" />

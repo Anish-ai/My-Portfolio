@@ -2,6 +2,7 @@
 
 import { useState, type MouseEvent } from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import FollowText from "@/components/ui/follow-text"
 import { skills, SKILL_CATEGORIES, type SkillType } from "@/data/skills"
 import Image from "next/image"
 import { X } from "lucide-react"
@@ -66,7 +67,7 @@ const SkillCard = ({ skill, onClick, isActive, index }: {
       onClick={() => onClick(skill)}
       className={`
         relative group/card cursor-pointer rounded-lg overflow-hidden
-        bg-card/30 backdrop-blur-sm border transition-all duration-300
+        surface bg-card/30 backdrop-blur-sm border transition-all duration-300
         ${isActive
           ? 'border-primary/60 shadow-[0_0_20px_hsl(var(--primary)/0.15)]'
           : 'border-border/30 hover:border-primary/40 hover:shadow-[0_0_15px_hsl(var(--primary)/0.08)]'
@@ -87,7 +88,7 @@ const SkillCard = ({ skill, onClick, isActive, index }: {
                 src={skill.icon || "/placeholder.svg"}
                 alt={skill.name}
                 fill
-                className="object-contain"
+                className={`object-contain ${skill.invertInLight ? "invert dark:invert-0" : ""}`}
               />
             </div>
           </div>
@@ -157,9 +158,9 @@ export default function Skills() {
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground font-mono tracking-tighter"
+          className="text-4xl md:text-6xl font-black font-mono tracking-tighter"
         >
-          SYSTEM_MODULES
+          <FollowText text="SYSTEM_MODULES" letterClassName="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground" />
         </motion.h2>
         <div className="flex items-center justify-center gap-4 mt-2">
           <div className="h-[1px] w-12 bg-primary/50" />
@@ -275,7 +276,7 @@ export default function Skills() {
                           src={activeSkill.icon || "/placeholder.svg"}
                           alt={activeSkill.name}
                           fill
-                          className="object-contain"
+                          className={`object-contain ${activeSkill.invertInLight ? "invert dark:invert-0" : ""}`}
                         />
                       </div>
                     </div>

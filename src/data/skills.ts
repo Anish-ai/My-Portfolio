@@ -10,6 +10,7 @@ export const SKILL_CATEGORIES: Record<string, string[]> = {
     "Java",
     "JavaScript",
     "TypeScript",
+    "Go",
   ],
 
   Frontend: [
@@ -20,6 +21,7 @@ export const SKILL_CATEGORIES: Record<string, string[]> = {
   ],
 
   Backend: [
+    "Spring Boot",
     "Node.js",
     "Prisma",
   ],
@@ -32,6 +34,8 @@ export const SKILL_CATEGORIES: Record<string, string[]> = {
   "AI / ML": [
     "TensorFlow",
     "PyTorch",
+    "Pandas",
+    "OpenCV",
   ],
 
   "Cloud & DevOps": [
@@ -111,6 +115,20 @@ export const skills: SkillType[] = [
   //   description: "Developing Android applications with Kotlin.",
   // },
   {
+    name: "Go",
+    icon: "/stack/go.svg",
+    proficiency: "Beginner",
+    percentage: 50,
+    description: "Writing simple, fast backend services and tools in Go.",
+  },
+  {
+    name: "Spring Boot",
+    icon: "/stack/spring.svg",
+    proficiency: "Intermediate",
+    percentage: 78,
+    description: "Building secure, well-tested REST APIs with Spring Boot, Spring Security (JWT) and Flyway.",
+  },
+  {
     name: "React",
     icon: "/stack/React.png",
     proficiency: "Advanced",
@@ -180,20 +198,20 @@ export const skills: SkillType[] = [
     percentage: 46,
     description: "Developing deep learning models with PyTorch.",
   },
-  // {
-  //   name: "Pandas",
-  //   icon: "/stack/pandas.svg",
-  //   proficiency: "Intermediate",
-  //   percentage: 75,
-  //   description: "Data manipulation and analysis with Pandas.",
-  // },
-  // {
-  //   name: "OpenCV",
-  //   icon: "/stack/opencv.svg",
-  //   proficiency: "Intermediate",
-  //   percentage: 70,
-  //   description: "Image processing and computer vision with OpenCV.",
-  // },
+  {
+    name: "Pandas",
+    icon: "/stack/pandas.svg",
+    proficiency: "Intermediate",
+    percentage: 75,
+    description: "Data manipulation and analysis with Pandas.",
+  },
+  {
+    name: "OpenCV",
+    icon: "/stack/opencv.svg",
+    proficiency: "Intermediate",
+    percentage: 70,
+    description: "Image processing and computer vision with OpenCV.",
+  },
   // {
   //   name: "Scikit-learn",
   //   icon: "/stack/scikitlearn.svg",
@@ -343,6 +361,7 @@ export const skills: SkillType[] = [
   },
   {
     name: "GitHub",
+    invertInLight: true,
     icon: "/stack/Github.svg",
     proficiency: "Advanced",
     percentage: 93,
@@ -364,6 +383,7 @@ export const skills: SkillType[] = [
   // },
   {
     name: "Vercel",
+    invertInLight: true,
     icon: "/stack/Vercel.svg",
     proficiency: "Advanced",
     percentage: 92,

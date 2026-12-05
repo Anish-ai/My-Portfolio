@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import FollowText from "@/components/ui/follow-text"
 import { experiences } from "@/data/experience"
 import { Briefcase, MapPin, Calendar, ChevronRight, Terminal } from "lucide-react"
 
@@ -32,9 +33,9 @@ export default function Experience() {
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground font-mono tracking-tighter"
+          className="text-4xl md:text-6xl font-black font-mono tracking-tighter"
         >
-          MISSION_LOG
+          <FollowText text="MISSION_LOG" letterClassName="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground" />
         </motion.h2>
         <div className="flex items-center justify-center gap-4 mt-2">
           <div className="h-[1px] w-12 bg-primary/50" />
@@ -91,7 +92,7 @@ export default function Experience() {
                 <motion.div
                   onClick={() => setExpandedId(isExpanded ? null : exp.id)}
                   whileHover={{ scale: 1.01 }}
-                  className="relative group/card cursor-pointer bg-card/40 backdrop-blur-md border border-border/50 hover:border-primary/40 rounded-lg overflow-hidden transition-colors duration-300"
+                  className="relative group/card cursor-pointer surface bg-card/40 backdrop-blur-md border border-border/50 hover:border-primary/40 rounded-lg overflow-hidden transition-colors duration-300"
                 >
                   {/* Card scan line on hover */}
                   <motion.div

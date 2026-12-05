@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
+import { Caveat } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/theme-provider'
 import { ColorProvider } from '@/context/color-context'
+
+const hand = Caveat({ subsets: ['latin'], variable: '--font-hand', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Anish Kumar',
@@ -15,7 +18,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased">
+      <body className={`antialiased ${hand.variable}`}>
+        <noscript>
+          <style>{"[data-intro]{display:none}"}</style>
+        </noscript>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

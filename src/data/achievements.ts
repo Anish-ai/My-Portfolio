@@ -3,11 +3,13 @@ export type AchievementType = {
   title: string
   metric: string
   metricLabel: string
-  category: "cp" | "hackathon" | "program"
+  category: "cp" | "hackathon" | "program" | "academic"
   description: string
   link?: string
   linkLabel?: string
   certificateLink?: string
+  /** A short handwritten aside drawn on the card. */
+  note?: string
 }
 
 export const achievements: AchievementType[] = [
@@ -28,6 +30,7 @@ export const achievements: AchievementType[] = [
     metricLabel: "Global Rank",
     category: "cp",
     description: "Ranked 186th globally, progressed to Round 3.",
+    note: "186th in the world!",
     certificateLink: "https://drive.google.com/file/d/14OZcPHRjqvtgOpI7pboTJxbBovcPLYi3/view?usp=sharing",
   },
   {
@@ -62,6 +65,7 @@ export const achievements: AchievementType[] = [
     metric: "#6",
     metricLabel: "Rank / 6000+",
     category: "hackathon",
+    note: "top 0.1%",
     description: "Volatility Curve Prediction (Financial Time-Series). Secured 6th rank among 6,000+ submissions in a highly competitive quantitative finance and algorithmic problem-solving hackathon.",
     certificateLink: "https://drive.google.com/file/d/1Ow9GYPtyau1mIbVy9Oe04C-RBqGo7q0d/view?usp=sharing",
   },
@@ -80,5 +84,31 @@ export const achievements: AchievementType[] = [
     metricLabel: "Program",
     category: "program",
     description: "Selected for the prestigious Amazon ML Summer School 2026.",
+  },
+  {
+    id: 9,
+    title: "IIWCPC 2026",
+    metric: "#1",
+    metricLabel: "Prelims Rank",
+    category: "cp",
+    description: "Ranked 1st in the IIWCPC 2026 Prelims and qualified as a Finalist.",
+    note: "1st place!",
+  },
+  {
+    id: 10,
+    title: "IICPC QuantFest 2026",
+    metric: "#32",
+    metricLabel: "Prelims Rank",
+    category: "cp",
+    description: "Ranked 32nd in the IICPC QuantFest 2026 Prelims.",
+    certificateLink: "https://drive.google.com/file/d/1tqWrHYOscHnlUOnhlUbPzCUqXDnwkFjN/view?usp=sharing",
+  },
+  {
+    id: 11,
+    title: "JEE Advanced",
+    metric: "0.76%",
+    metricLabel: "Top Percentile",
+    category: "academic",
+    description: "Ranked in the top 0.76% among 1.1M+ candidates in JEE Advanced.",
   },
 ]

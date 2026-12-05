@@ -8,12 +8,18 @@ import Footer from "@/components/footer"
 import CustomCursor from "@/components/custom-cursor"
 import GlobalSpotlight from "@/components/global-spotlight"
 import SmoothScroll from "@/components/smooth-scroll"
+import IntroGreeting from "@/components/intro-greeting"
+import Flashlight from "@/components/flashlight"
+import ScrollGauge from "@/components/scroll-gauge"
 
 export default function Home() {
   return (
     <SmoothScroll>
+      <IntroGreeting />
       <main className="min-h-screen bg-background text-foreground overflow-hidden">
         <CustomCursor />
+        <Flashlight />
+        <ScrollGauge />
         <GlobalSpotlight />
         <Navbar />
         <Hero />
