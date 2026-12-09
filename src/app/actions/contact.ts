@@ -49,7 +49,10 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
   const values = { name, email, message, topic }
 
   // Bot trap: a hidden field only bots fill. Pretend it worked so they move on.
-  if (String(form.get("company") ?? "")) return { status: "sent" }
+  if (form.get("fax_only")) {
+    console.warn("[contact] dropped: honeypot checkbox was ticked")
+    return { status: "sent" }
+  }
 
   const fieldErrors: NonNullable<ContactState["fieldErrors"]> = {}
   if (!name) fieldErrors.name = "Tell me who you are."
@@ -61,11 +64,16 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
 
   // The form must carry a token this server issued: not forged, not instant, not stale.
   const token = checkToken(String(form.get("token") ?? ""))
-  if (token === "too-fast") return { status: "sent" } // a complete message within seconds is a bot
+  if (token === "too-fast") {
+    // A complete message within seconds of opening the form is a bot.
+    console.warn("[contact] dropped: submitted too soon after opening")
+    return { status: "sent" }
+  }
   if (token === "expired") {
     return { status: "error", error: "This form sat open a while and expired. Close it, reopen, and send again.", values }
   }
   if (token !== "ok") {
+    console.warn(`[contact] rejected: form token ${token}`)
     return { status: "error", error: "Something went wrong with the form. Please reload the page and try again.", values }
   }
 
@@ -92,7 +100,7 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
 
   // Spammy content and repeats are dropped quietly: telling a bot why only helps it adapt.
   if (checkContent(name, message) === "spam" || isDuplicate(email, message)) {
-    console.warn("[contact] dropped a message that looked like spam or a duplicate")
+    console.warn("[contact] dropped: looked like spam or a duplicate")
     return { status: "sent" }
   }
 
@@ -105,7 +113,7 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
   const safe = { name: escapeHtml(name), email: escapeHtml(email), topic: escapeHtml(topic), message: escapeHtml(message) }
 
   try {
-    const { error } = await resend.emails.send({
+    const { data, error } = await resend.emails.send({
       from: FROM,
       to: [TO],
       replyTo: email,
@@ -124,6 +132,7 @@ export async function sendContact(_prev: ContactState, form: FormData): Promise<
       console.error("[contact] Resend error:", error.name, error.message)
       return { status: "error", error: "Couldn't send right now. Please try again, or email me directly.", values }
     }
+    console.info(`[contact] sent: Resend id ${data?.id}`)
     countSend()
     rememberMessage(email, message)
     return { status: "sent" }

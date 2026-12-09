@@ -261,12 +261,11 @@ function ContactForm({ topic, onClose, onSubmitting, onSent }: FormProps) {
   return (
     <form action={action} onSubmit={onSubmit} className="space-y-4" noValidate>
       <input type="hidden" name="token" value={token} />
-      {/* Honeypot: invisible to people, irresistible to bots */}
+      {/* Honeypot: a hidden checkbox. Spam bots tick every box they find; browser autofill and
+          password managers never touch checkboxes (they do fill hidden text fields, whatever the
+          name, which would silently drop real people's messages). */}
       <div aria-hidden className="absolute -left-[9999px] w-px h-px overflow-hidden">
-        <label>
-          Company
-          <input type="text" name="company" tabIndex={-1} autoComplete="off" />
-        </label>
+        <input type="checkbox" name="fax_only" value="1" tabIndex={-1} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
