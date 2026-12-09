@@ -11,6 +11,9 @@ import SmoothScroll from "@/components/smooth-scroll"
 import IntroGreeting from "@/components/intro-greeting"
 import Flashlight from "@/components/flashlight"
 import ScrollGauge from "@/components/scroll-gauge"
+import GameHud from "@/components/game/game-hud"
+import GameLibrary from "@/components/game/game-library"
+import KillFeed from "@/components/game/kill-feed"
 
 export default function Home() {
   return (
@@ -20,6 +23,8 @@ export default function Home() {
         <CustomCursor />
         <Flashlight />
         <ScrollGauge />
+        <GameHud />
+        <KillFeed />
         <GlobalSpotlight />
         <Navbar />
         <Hero />
@@ -27,6 +32,7 @@ export default function Home() {
         <Experience />
         <Projects />
         <Skills />
+        <GameLibrary />
         <Footer />
       </main>
     </SmoothScroll>

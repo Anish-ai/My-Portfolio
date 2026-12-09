@@ -9,20 +9,16 @@ import ThreeLogo from "./ui/three-logo"
 import MagneticButton from "./ui/magnetic-button"
 import GlitchText from "./ui/glitch-text"
 
-const navItems = [
-  { name: "Home", to: "hero" },
-  { name: "Achievements", to: "achievements" },
-  { name: "Experience", to: "experience" },
-  { name: "Projects", to: "projects" },
-  { name: "Skills", to: "skills" },
-  { name: "Contact", to: "footer" },
-]
-
 import ThemeToggle from "./ui/theme-toggle"
 import ThemePalette from "./ui/theme-palette"
+import GameToggle from "./game/game-toggle"
+import { useGameMode } from "@/context/game-mode"
+import { navItemsFor } from "@/lib/game-labels"
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
+  const { on: game } = useGameMode()
+  const navItems = navItemsFor(game)
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 px-3 pt-3 pointer-events-none">
@@ -39,16 +35,18 @@ export default function Navbar() {
           <ThreeLogo />
           <div className="flex flex-col">
               <span className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground to-muted-foreground hidden sm:block font-mono">
-                ANISH.DEV
+                {game ? "ANISH" : "ANISH.DEV"}
               </span>
-              <span className="text-[9px] text-primary font-mono tracking-widest hidden sm:block">SYSTEM_ONLINE</span>
+              <span className="text-[9px] text-primary font-mono tracking-widest hidden sm:block">
+                {game ? "STATUS: IN_GAME" : "SYSTEM_ONLINE"}
+              </span>
           </div>
         </motion.div>
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center space-x-1">
           {navItems.map((item, index) => (
-            <MagneticButton key={item.name}>
+            <MagneticButton key={item.to}>
                 <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -71,6 +69,7 @@ export default function Navbar() {
                         </span>
 
                         <GlitchText 
+                            key={item.name}
                             text={item.name} 
                             className="text-muted-foreground group-hover:text-foreground px-2"
                         />
@@ -80,16 +79,19 @@ export default function Navbar() {
           ))}
           
           {/* Desktop Theme Toggle */}
-          <div className="ml-6 pl-6 border-l border-border/50 flex items-center gap-2">
-             <ThemePalette />
-             <ThemeToggle />
+          <div className={`${game ? "ml-3 pl-3" : "ml-6 pl-6"} border-l border-border/50 flex items-center gap-2`}>
+             {/* Gaming mode has its own palette, so the colour and light/dark pickers step aside */}
+             {!game && <ThemePalette />}
+             {!game && <ThemeToggle />}
+             <GameToggle />
           </div>
         </div>
 
         {/* Mobile Navigation Toggle */}
         <div className="md:hidden flex items-center gap-4">
-          <ThemePalette />
-          <ThemeToggle />
+          {!game && <ThemePalette />}
+          {!game && <ThemeToggle />}
+          <GameToggle />
           <MagneticButton>
             <button
                 onClick={() => setIsOpen(!isOpen)}
@@ -118,7 +120,7 @@ export default function Navbar() {
           <div className="flex flex-col items-center justify-center h-full space-y-8 pb-32 relative z-50">
             {navItems.map((item, index) => (
               <motion.div
-                key={item.name}
+                key={item.to}
                 initial={{ opacity: 0, x: -50 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.4, delay: index * 0.1 }}
@@ -132,7 +134,7 @@ export default function Navbar() {
                   onClick={() => setIsOpen(false)}
                   className="text-3xl font-mono tracking-tighter text-muted-foreground hover:text-primary cursor-pointer transition-colors block py-2"
                 >
-                   <GlitchText text={`< ${item.name} />`} className="inline-block" />
+                   <GlitchText key={item.name} text={`< ${item.name} />`} className="inline-block" />
                 </ScrollLink>
               </motion.div>
             ))}

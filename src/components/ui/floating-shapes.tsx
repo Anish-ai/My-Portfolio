@@ -7,6 +7,10 @@ import * as THREE from "three"
 import { useColor } from "@/context/color-context"
 import { THEME_COLORS } from "@/lib/constants"
 import { useTheme } from "next-themes"
+import { useGameMode } from "@/context/game-mode"
+
+/** Signal red and gunmetal for gaming mode. */
+const GAME_COLORS = { primary: "#ff4655", accent: "#3d5468" }
 
 function FloatingMesh({ 
   position, 
@@ -71,10 +75,11 @@ export default function FloatingShapes() {
   const { colorTheme } = useColor()
   const { resolvedTheme } = useTheme()
   const light = resolvedTheme === "light"
+  const { on: game } = useGameMode()
 
   // Generate random shapes
   const shapes = useMemo(() => {
-    const activePalette = THEME_COLORS[colorTheme] || THEME_COLORS.cyber
+    const activePalette = game ? GAME_COLORS : THEME_COLORS[colorTheme] || THEME_COLORS.cyber
     
     return Array.from({ length: 15 }).map((_, i) => ({
     width: 1,
@@ -90,7 +95,7 @@ export default function FloatingShapes() {
     scale: 0.2 + Math.random() * 0.5,
     speed: 1 + Math.random(),
     factor: 0.5 + Math.random(),
-  }))}, [colorTheme])
+  }))}, [colorTheme, game])
 
   return (
     <div className="absolute inset-0 pointer-events-none z-0">

@@ -2,6 +2,8 @@
 
 import { motion } from "framer-motion"
 import FollowText from "@/components/ui/follow-text"
+import { useGameMode } from "@/context/game-mode"
+import { sectionLabel } from "@/lib/game-labels"
 import { MarginNote, ScribbleCircle } from "@/components/ui/scribble"
 import { achievements } from "@/data/achievements"
 import { ExternalLink, Award, Trophy, Code2, Bitcoin, GraduationCap } from "lucide-react"
@@ -14,6 +16,8 @@ const categoryConfig: Record<string, { accent: string; icon: typeof Trophy; labe
 }
 
 export default function Achievements() {
+  const { on: game } = useGameMode()
+  const label = sectionLabel("achievements", game)
   return (
     <section
       id="achievements"
@@ -31,11 +35,11 @@ export default function Achievements() {
           viewport={{ once: true }}
           className="text-4xl md:text-6xl font-black font-mono tracking-tighter"
         >
-          <FollowText text="ACHIEVEMENT_REGISTRY" letterClassName="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground" />
+          <FollowText key={label.title} text={label.title} letterClassName="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground" />
         </motion.h2>
         <div className="flex items-center justify-center gap-4 mt-2">
           <div className="h-[1px] w-12 bg-primary/50" />
-          <p className="text-secondary-foreground dark:text-primary font-mono text-xs tracking-[0.3em]">COMPETITIVE ACCOLADES</p>
+          <p className="text-secondary-foreground dark:text-primary font-mono text-xs tracking-[0.3em]">{label.sub}</p>
           <div className="h-[1px] w-12 bg-primary/50" />
         </div>
       </div>

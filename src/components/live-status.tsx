@@ -120,6 +120,9 @@ export default function LiveStatus({ expanded, onToggle }: { expanded: boolean; 
 
               <span className="text-primary/70">STUDYING</span>
               <span className="text-primary">{personalInfo.currentlyStudying}</span>
+
+              <span className="text-primary/70">PLAYING</span>
+              <span className="text-primary">{personalInfo.currentlyPlaying} 🎮</span>
             </div>
             <div className="mt-2 pt-2 border-t border-primary/20 text-[9px] text-primary/60 normal-case tracking-normal">
               live data · rating refreshes hourly

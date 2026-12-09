@@ -151,6 +151,9 @@ export default function Footer() {
                             <p className="text-zinc-600 dark:text-muted-foreground leading-relaxed max-w-sm font-light">
                                 {personalInfo.footerBio}
                             </p>
+                            <p className="text-sm text-zinc-600 dark:text-muted-foreground max-w-sm">
+                                {personalInfo.offTheClock}
+                            </p>
                             <ReplyNote />
                             
                             {/* Status Indicators */}

@@ -18,6 +18,7 @@ export default {
     extend: {
       fontFamily: {
         hand: ['var(--font-hand)', 'cursive'],
+        game: ['var(--font-game)', 'Impact', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

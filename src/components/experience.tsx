@@ -3,10 +3,14 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import FollowText from "@/components/ui/follow-text"
+import { useGameMode } from "@/context/game-mode"
+import { sectionLabel } from "@/lib/game-labels"
 import { experiences } from "@/data/experience"
 import { Briefcase, MapPin, Calendar, ChevronRight, Terminal } from "lucide-react"
 
 export default function Experience() {
+  const { on: game } = useGameMode()
+  const label = sectionLabel("experience", game)
   const [expandedId, setExpandedId] = useState<number | null>(null)
 
   return (
@@ -35,11 +39,11 @@ export default function Experience() {
           viewport={{ once: true }}
           className="text-4xl md:text-6xl font-black font-mono tracking-tighter"
         >
-          <FollowText text="MISSION_LOG" letterClassName="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground" />
+          <FollowText key={label.title} text={label.title} letterClassName="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground" />
         </motion.h2>
         <div className="flex items-center justify-center gap-4 mt-2">
           <div className="h-[1px] w-12 bg-primary/50" />
-          <p className="text-secondary-foreground dark:text-primary font-mono text-xs tracking-[0.3em]">FIELD OPERATIONS</p>
+          <p className="text-secondary-foreground dark:text-primary font-mono text-xs tracking-[0.3em]">{label.sub}</p>
           <div className="h-[1px] w-12 bg-primary/50" />
         </div>
       </div>

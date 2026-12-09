@@ -542,3 +542,67 @@ Appending Hologram Profile CSS to globals.css
     0 1px 2px rgb(15 23 42 / 0.04),
     0 10px 30px -14px rgb(15 23 42 / 0.14);
 }
+
+/* ── GAMING MODE ────────────────────────────────────────────
+   Toggled by the controller in the navbar (or ↑↑↓↓←→←→BA).
+   A tactical-shooter palette: signal red on blue-black, off-white text.
+   Gaming mode always runs dark; html.dark[data-game] outranks .dark[data-color]. */
+html.dark[data-game="on"] {
+  --background: 210 33% 6%;
+  --foreground: 36 22% 90%;
+  --card: 208 30% 10%;
+  --card-foreground: 36 22% 90%;
+  --popover: 208 30% 10%;
+  --popover-foreground: 36 22% 90%;
+  --primary: 355 100% 64%;
+  --primary-foreground: 36 22% 96%;
+  --accent: 174 62% 47%;
+  --accent-foreground: 210 33% 6%;
+  --secondary: 208 25% 14%;
+  --secondary-foreground: 36 22% 90%;
+  --muted: 208 25% 14%;
+  --muted-foreground: 32 10% 62%;
+  --border: 208 20% 20%;
+  --input: 208 20% 20%;
+  --ring: 355 100% 64%;
+  --glitch-color-1: 255, 70, 85;
+  --glitch-color-2: 236, 232, 225;
+}
+
+/* Condensed display type for headings */
+html[data-game="on"] main :is(h1, h2, h3) {
+  font-family: var(--font-game), Impact, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* The condensed face needs its natural spacing; tight tracking makes it smear */
+html[data-game="on"] main :is(h1, h2, h3) * {
+  letter-spacing: inherit;
+}
+
+/* Section titles (not the hero's typed line) */
+html[data-game="on"] main h2.font-mono {
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  line-height: 0.95;
+}
+
+/* The hero's typed line: the condensed face reads small at body size */
+html[data-game="on"] main h2:not(.font-mono) {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+/* Sharp, squared-off panels instead of soft rounded cards */
+html[data-game="on"] main :is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl) {
+  border-radius: 2px;
+}
+
+/* Cards get a signal-red top edge */
+html[data-game="on"] .surface {
+  border-top: 2px solid hsl(var(--primary) / 0.7);
+}
+
+html[data-game="on"] ::selection {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}

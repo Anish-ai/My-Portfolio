@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
-import { Caveat } from 'next/font/google'
+import { Caveat, Teko } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/theme-provider'
 import { ColorProvider } from '@/context/color-context'
+import { GameModeProvider, gameModeBootScript } from '@/context/game-mode'
 
 const hand = Caveat({ subsets: ['latin'], variable: '--font-hand', display: 'swap' })
+// Condensed display face for gaming mode headings
+const game = Teko({ subsets: ['latin'], variable: '--font-game', display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Anish Kumar',
@@ -18,7 +21,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`antialiased ${hand.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: gameModeBootScript }} />
+      </head>
+      <body className={`antialiased ${hand.variable} ${game.variable}`}>
         <noscript>
           <style>{"[data-intro]{display:none}"}</style>
         </noscript>
@@ -28,7 +34,7 @@ export default function RootLayout({
           enableSystem
         >
           <ColorProvider>
-             {children}
+            <GameModeProvider>{children}</GameModeProvider>
           </ColorProvider>
         </ThemeProvider>
       </body>

@@ -17,5 +17,8 @@ export const personalInfo = {
   codeforcesHandle: "cheese_maggi",
   currentlyBuilding: "FirstRow",
   currentlyStudying: "Final year · IIT Patna",
+  currentlyPlaying: "Hogwarts Legacy",
+  // Shown in the footer
+  offTheClock: "Off the clock: Valorant most days, the mountains whenever I can.",
 }
 

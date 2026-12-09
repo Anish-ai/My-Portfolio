@@ -11,9 +11,12 @@ import {
   AnimatePresence,
 } from "framer-motion"
 import { useMotionPrefs } from "@/hooks/use-motion-prefs"
+import { useGameMode } from "@/context/game-mode"
+import { play } from "@/lib/sfx"
 
 const H = 140 // tube height in SVG units
 const W = 20
+const ROUNDS = 15 // gaming mode magazine; each pip is two rounds of a 30-round mag
 
 /**
  * A small glass tube that fills with liquid as you read down the page.
@@ -22,6 +25,7 @@ const W = 20
 export default function ScrollGauge() {
   const clipId = `gauge-${useId().replace(/:/g, "")}`
   const { reduced } = useMotionPrefs()
+  const { on: game } = useGameMode()
   const { scrollY, scrollYProgress } = useScroll()
   const [visible, setVisible] = useState(false)
   const [hover, setHover] = useState(false)
@@ -80,8 +84,13 @@ export default function ScrollGauge() {
       suppressClick.current = false
       return
     }
+    if (game) play("reload")
     window.dispatchEvent(new CustomEvent("lenis:scrollTo", { detail: 0 }))
   }
+
+  // Gaming mode: the page is a magazine, and every bit you read spends a round.
+  const spent = Math.round((percent / 100) * ROUNDS)
+  const ammo = (ROUNDS - spent) * 2
 
   return (
     <AnimatePresence>
@@ -96,7 +105,7 @@ export default function ScrollGauge() {
           onPointerCancel={endPress}
           onMouseEnter={() => setHover(true)}
           onMouseLeave={() => setHover(false)}
-          aria-label={`${percent}% of the page read. Back to top`}
+          aria-label={game ? `${ammo} of 30 rounds left. Reload to the top` : `${percent}% of the page read. Back to top`}
           data-cursor-text={dragging ? undefined : "Drag"}
           className={`hidden sm:flex fixed right-4 top-1/2 z-40 items-center gap-2 touch-none select-none ${
             dragging ? "cursor-grabbing" : "cursor-grab"
@@ -110,16 +119,39 @@ export default function ScrollGauge() {
           <AnimatePresence>
             {(hover || dragging) && (
               <motion.span
-                className="font-hand text-lg text-amber-600 dark:text-amber-300 whitespace-nowrap"
+                className={
+                  game
+                    ? "font-mono text-[11px] tracking-[0.2em] text-[#ece8e1] bg-[#0f1923]/85 px-2 py-1 whitespace-nowrap"
+                    : "font-hand text-lg text-amber-600 dark:text-amber-300 whitespace-nowrap"
+                }
                 initial={{ opacity: 0, x: 6 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 6 }}
               >
-                {dragging ? `${percent}%` : `${percent}% read · drag me, or click for top`}
+                {game
+                  ? dragging
+                    ? `AMMO ${ammo}/30`
+                    : `AMMO ${ammo}/30 · DRAG, OR CLICK TO RELOAD`
+                  : dragging
+                    ? `${percent}%`
+                    : `${percent}% read · drag me, or click for top`}
               </motion.span>
             )}
           </AnimatePresence>
 
+          {game ? (
+            <span ref={tubeRef} className="relative flex flex-col items-center gap-[3px] bg-[#0f1923]/80 border border-border px-[5px] py-[6px]">
+              {Array.from({ length: ROUNDS }, (_, i) => (
+                <span
+                  key={i}
+                  className={`block w-[10px] h-[4px] transition-all duration-200 ${
+                    i < spent ? "bg-foreground/10 scale-x-75" : "bg-[#ff4655] shadow-[0_0_6px_#ff4655]"
+                  }`}
+                />
+              ))}
+              <span className="mt-1 font-mono text-[8px] leading-none text-[#ece8e1]/80 tabular-nums">{ammo}</span>
+            </span>
+          ) : (
           <span ref={tubeRef} className="liquid-glass relative block rounded-full p-[3px]" style={{ borderRadius: 999 }}>
             <svg viewBox={`0 0 ${W} ${H}`} width={14} height={110} className="block overflow-visible" aria-hidden>
               <defs>
@@ -150,6 +182,7 @@ export default function ScrollGauge() {
               </g>
             </svg>
           </span>
+          )}
         </motion.button>
       )}
     </AnimatePresence>

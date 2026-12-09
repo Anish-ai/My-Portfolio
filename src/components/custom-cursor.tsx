@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import { useColor } from "@/context/color-context"
 import { THEME_COLORS } from "@/lib/constants"
+import { useGameMode } from "@/context/game-mode"
+import GameCursor from "@/components/game/game-cursor"
 
 function hexToRgba(hex: string, alpha: number) {
   const r = parseInt(hex.slice(1, 3), 16);
@@ -17,6 +19,7 @@ export default function CustomCursor() {
   const mouseY = useMotionValue(0);
   const { colorTheme } = useColor();
   const themeColors = THEME_COLORS[colorTheme] || THEME_COLORS.cyber;
+  const { on: game } = useGameMode();
   
   // Smooth spring physics for the outer ring
   // mass: 0.1 makes it very light and responsive
@@ -226,6 +229,9 @@ export default function CustomCursor() {
       document.body.style.cursor = "auto";
     };
   }, []);
+
+  // Gaming mode swaps the ring for a crosshair
+  if (game) return <GameCursor />;
 
   return (
     <>

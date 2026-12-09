@@ -3,6 +3,8 @@
 import { useState, type MouseEvent } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import FollowText from "@/components/ui/follow-text"
+import { useGameMode } from "@/context/game-mode"
+import { sectionLabel } from "@/lib/game-labels"
 import { skills, SKILL_CATEGORIES, type SkillType } from "@/data/skills"
 import Image from "next/image"
 import { X } from "lucide-react"
@@ -126,6 +128,8 @@ const SkillCard = ({ skill, onClick, isActive, index }: {
 // --- MAIN COMPONENT ---
 
 export default function Skills() {
+  const { on: game } = useGameMode()
+  const label = sectionLabel("skills", game)
   const [activeSkill, setActiveSkill] = useState<SkillType | null>(null)
   const [activeCategory, setActiveCategory] = useState("All")
 
@@ -160,11 +164,11 @@ export default function Skills() {
           viewport={{ once: true }}
           className="text-4xl md:text-6xl font-black font-mono tracking-tighter"
         >
-          <FollowText text="SYSTEM_MODULES" letterClassName="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground" />
+          <FollowText key={label.title} text={label.title} letterClassName="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground" />
         </motion.h2>
         <div className="flex items-center justify-center gap-4 mt-2">
           <div className="h-[1px] w-12 bg-primary/50" />
-          <p className="text-secondary-foreground dark:text-primary font-mono text-xs tracking-[0.3em]">TECH ARSENAL</p>
+          <p className="text-secondary-foreground dark:text-primary font-mono text-xs tracking-[0.3em]">{label.sub}</p>
           <div className="h-[1px] w-12 bg-primary/50" />
         </div>
       </div>

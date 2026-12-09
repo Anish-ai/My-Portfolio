@@ -4,6 +4,8 @@ import { useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { LayoutPanelLeft, SquareTerminal } from "lucide-react"
 import FollowText from "@/components/ui/follow-text"
+import { useGameMode } from "@/context/game-mode"
+import { sectionLabel } from "@/lib/game-labels"
 import ProjectShowcase from "@/components/project-showcase"
 import ProjectTerminal from "@/components/project-terminal"
 import { cn } from "@/lib/utils"
@@ -16,6 +18,8 @@ const VIEWS: { id: View; label: string; icon: typeof SquareTerminal }[] = [
 ]
 
 export default function Projects() {
+  const { on: game } = useGameMode()
+  const label = sectionLabel("projects", game)
   const [view, setView] = useState<View>("showcase")
 
   return (
@@ -32,13 +36,14 @@ export default function Projects() {
           className="text-4xl md:text-6xl font-black font-mono tracking-tighter"
         >
           <FollowText
-            text="PROJECT_FILES"
+            key={label.title}
+            text={label.title}
             letterClassName="text-transparent bg-clip-text bg-gradient-to-r from-foreground via-primary to-muted-foreground"
           />
         </motion.h2>
         <div className="flex items-center justify-center gap-4 mt-2">
           <div className="h-[1px] w-12 bg-primary/50" />
-          <p className="text-secondary-foreground dark:text-primary font-mono text-xs tracking-[0.3em]">SELECTED WORK</p>
+          <p className="text-secondary-foreground dark:text-primary font-mono text-xs tracking-[0.3em]">{label.sub}</p>
           <div className="h-[1px] w-12 bg-primary/50" />
         </div>
 
