@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useId, useRef, useState, type PointerEvent } from "react"
 import {
   motion,
   useMotionValueEvent,
@@ -17,7 +17,7 @@ const W = 20
 
 /**
  * A small glass tube that fills with liquid as you read down the page.
- * Scroll fast and the surface sloshes; click it to pour yourself back to the top.
+ * Scroll fast and the surface sloshes. Drag it to scrub through the page, or click it to pour yourself back to the top.
  */
 export default function ScrollGauge() {
   const clipId = `gauge-${useId().replace(/:/g, "")}`
@@ -26,6 +26,11 @@ export default function ScrollGauge() {
   const [visible, setVisible] = useState(false)
   const [hover, setHover] = useState(false)
   const [percent, setPercent] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const tubeRef = useRef<HTMLSpanElement>(null)
+  // Where the press started, and whether it has moved far enough to count as a drag rather than a click.
+  const press = useRef<{ y: number; moved: boolean } | null>(null)
+  const suppressClick = useRef(false)
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     setVisible(v > 0.02)
@@ -39,39 +44,83 @@ export default function ScrollGauge() {
   const tiltTarget = useTransform(velocity, [-2500, 0, 2500], [16, 0, -16], { clamp: true })
   const tilt = useSpring(tiltTarget, { stiffness: 140, damping: 6, mass: 0.6 })
 
-  const backToTop = () => window.dispatchEvent(new CustomEvent("lenis:scrollTo", { detail: 0 }))
+  const scrubTo = (clientY: number) => {
+    const rect = tubeRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const p = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height))
+    const max = document.documentElement.scrollHeight - window.innerHeight
+    window.dispatchEvent(new CustomEvent("lenis:scrollTo", { detail: { target: p * max, immediate: true } }))
+  }
+
+  const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return
+    press.current = { y: e.clientY, moved: false }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const onPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
+    const p = press.current
+    if (!p) return
+    if (!p.moved && Math.abs(e.clientY - p.y) < 4) return
+    if (!p.moved) {
+      p.moved = true
+      setDragging(true)
+    }
+    scrubTo(e.clientY)
+  }
+
+  const endPress = () => {
+    if (press.current?.moved) suppressClick.current = true
+    press.current = null
+    setDragging(false)
+  }
+
+  const onClick = () => {
+    if (suppressClick.current) {
+      suppressClick.current = false
+      return
+    }
+    window.dispatchEvent(new CustomEvent("lenis:scrollTo", { detail: 0 }))
+  }
 
   return (
     <AnimatePresence>
-      {visible && (
+      {(visible || dragging) && (
         <motion.button
           key="gauge"
           type="button"
-          onClick={backToTop}
+          onClick={onClick}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endPress}
+          onPointerCancel={endPress}
           onMouseEnter={() => setHover(true)}
           onMouseLeave={() => setHover(false)}
           aria-label={`${percent}% of the page read. Back to top`}
-          data-cursor-text="Top"
-          className="hidden sm:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 items-center gap-2"
+          data-cursor-text={dragging ? undefined : "Drag"}
+          className={`hidden sm:flex fixed right-4 top-1/2 z-40 items-center gap-2 touch-none select-none ${
+            dragging ? "cursor-grabbing" : "cursor-grab"
+          }`}
+          style={{ y: "-50%" }}
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 20 }}
           transition={{ duration: 0.4 }}
         >
           <AnimatePresence>
-            {hover && (
+            {(hover || dragging) && (
               <motion.span
                 className="font-hand text-lg text-amber-600 dark:text-amber-300 whitespace-nowrap"
                 initial={{ opacity: 0, x: 6 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 6 }}
               >
-                {percent}% read · back to top?
+                {dragging ? `${percent}%` : `${percent}% read · drag me, or click for top`}
               </motion.span>
             )}
           </AnimatePresence>
 
-          <span className="liquid-glass relative block rounded-full p-[3px]" style={{ borderRadius: 999 }}>
+          <span ref={tubeRef} className="liquid-glass relative block rounded-full p-[3px]" style={{ borderRadius: 999 }}>
             <svg viewBox={`0 0 ${W} ${H}`} width={14} height={110} className="block overflow-visible" aria-hidden>
               <defs>
                 <clipPath id={clipId}>
