@@ -91,6 +91,7 @@ import GlitchText from "@/components/ui/glitch-text"
 import { MarginNote } from "@/components/ui/scribble"
 import { useLocalTime } from "@/components/live-status"
 import { toggleFlashlight } from "@/components/flashlight"
+import { openContact } from "@/lib/contact"
 
 /** A handwritten line that knows what time it is where I am. */
 function ReplyNote() {
@@ -198,7 +199,8 @@ export default function Footer() {
                             </div>
 
                             <button 
-                                onClick={() => window.location.href = `mailto:${personalInfo.email}`}
+                                type="button"
+                                onClick={() => openContact()}
                                 className="group relative px-6 py-3 bg-foreground text-background font-bold font-mono text-sm tracking-wider uppercase hover:bg-primary transition-colors clip-path-polygon"
                                 style={{ clipPath: "polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%)" }}
                             >

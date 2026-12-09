@@ -14,6 +14,7 @@ import ScrollGauge from "@/components/scroll-gauge"
 import GameHud from "@/components/game/game-hud"
 import GameLibrary from "@/components/game/game-library"
 import KillFeed from "@/components/game/kill-feed"
+import ContactPanel from "@/components/contact-panel"
 
 export default function Home() {
   return (
@@ -34,6 +35,7 @@ export default function Home() {
         <Skills />
         <GameLibrary />
         <Footer />
+        <ContactPanel />
       </main>
     </SmoothScroll>
   )

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, useCallback } from "react"
+import { openContact } from "@/lib/contact"
 import { motion, useSpring, useTransform, useMotionValue, useMotionTemplate, MotionValue } from "framer-motion"
 import Typed from "typed.js"
 import Image from "next/image"
@@ -187,9 +188,7 @@ export default function Hero() {
       }, "-=0.5");
   }, { scope: containerRef, dependencies: [isMounted, introDone] })
 
-  const handleEmailClick = () => {
-    if (personalInfo.email) window.location.href = `mailto:${personalInfo.email}`
-  }
+  const handleEmailClick = () => openContact("Job opportunity")
 
   const handleDownloadResume = () => {
     window.open("/resume.pdf", "_blank")

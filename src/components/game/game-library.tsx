@@ -7,7 +7,7 @@ import FollowText from "@/components/ui/follow-text"
 import { MarginNote } from "@/components/ui/scribble"
 import { useGameMode } from "@/context/game-mode"
 import { games, outdoors, valorant, type GameType } from "@/data/games"
-import { personalInfo } from "@/data/personal-info"
+import { openContact } from "@/lib/contact"
 import { cn } from "@/lib/utils"
 
 /** Cut-corner panel shape used across gaming mode. */
@@ -384,16 +384,17 @@ export default function GameLibrary() {
           {shelf.map((g) => (
             <ShelfCard key={g.title} game={g} />
           ))}
-          <motion.a
+          <motion.button
+            type="button"
             variants={shelfItem}
-            href={`mailto:${personalInfo.email}?subject=${encodeURIComponent("You should play…")}`}
+            onClick={() => openContact("Game recommendation")}
             data-cursor-text="Suggest"
             className="group relative aspect-[3/4] flex flex-col items-center justify-center gap-3 border-2 border-dashed border-border hover:border-primary text-muted-foreground hover:text-primary transition-colors text-center p-4"
           >
             <span className="font-game text-6xl leading-none transition-transform duration-300 group-hover:scale-110">+</span>
             <span className="font-game text-2xl uppercase tracking-wide leading-none">Recommend me a game</span>
             <span className="font-mono text-[10px] tracking-[0.2em]">NEXT ON THE LIST?</span>
-          </motion.a>
+          </motion.button>
         </motion.div>
 
         <OutdoorsQuest />
