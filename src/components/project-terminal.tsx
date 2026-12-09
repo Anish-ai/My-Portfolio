@@ -239,12 +239,7 @@ export default function ProjectTerminal() {
 
             {/* Title Bar */}
             <div className="flex items-center gap-2 px-4 py-2.5 bg-zinc-100 dark:bg-[#1a1a2e] border-b border-zinc-200 dark:border-white/5 z-40 relative">
-              <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-red-500/80 hover:bg-red-400 transition-colors" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500/80 hover:bg-yellow-400 transition-colors" />
-                <div className="w-3 h-3 rounded-full bg-green-500/80 hover:bg-green-400 transition-colors" />
-              </div>
-              <span className="ml-3 text-[11px] font-mono text-zinc-500 dark:text-white/40">bash — anish@portfolio:~/projects — 80×24</span>
+              <span className="text-[11px] font-mono text-zinc-500 dark:text-white/40">bash — anish@portfolio:~/projects — 80×24</span>
               <div className="ml-auto flex items-center gap-2">
                 <span className="text-[9px] font-mono text-green-700/50 dark:text-green-400/50 flex items-center gap-1">
                   <span className="w-1 h-1 bg-green-400 rounded-full" />CONNECTED

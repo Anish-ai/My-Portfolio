@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEY = "game-sfx"
-export type Sfx = "hit" | "click" | "feed" | "whoosh" | "reload"
+export type Sfx = "hit" | "click" | "feed" | "whoosh" | "reload" | "shatter"
 
 let ctx: AudioContext | null = null
 const listeners = new Set<(on: boolean) => void>()
@@ -97,6 +97,13 @@ export function play(kind: Sfx) {
     case "whoosh": // transition sweep
       noise(a, t, 0.5, 0.12, 300, 3000)
       tone(a, "sawtooth", 90, 45, t + 0.35, 0.35, 0.04)
+      break
+    case "shatter": // a sharp crack, then a scatter of glassy tinkles
+      noise(a, t, 0.35, 0.18, 6000, 2500)
+      for (let i = 0; i < 7; i++) {
+        const f = 2400 + Math.random() * 3200
+        tone(a, "sine", f, f * 0.98, t + 0.05 + Math.random() * 0.45, 0.12 + Math.random() * 0.1, 0.02 + Math.random() * 0.02)
+      }
       break
     case "reload": // two mechanical clicks
       tone(a, "square", 300, 200, t, 0.04, 0.06)

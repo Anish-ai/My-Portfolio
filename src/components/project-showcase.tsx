@@ -11,7 +11,7 @@ import {
   useTransform,
   type Variants,
 } from "framer-motion"
-import { ArrowUpRight, Github, FileText, Smartphone, Apple } from "lucide-react"
+import { ArrowUpRight, Github, FileText, Smartphone, Apple, Lock } from "lucide-react"
 import { projects } from "@/data/projects"
 import type { ProjectType } from "@/types"
 import { cn } from "@/lib/utils"
@@ -38,11 +38,9 @@ function ProjectFrame({ project, sizes, priority }: { project: ProjectType; size
     <div className="relative w-full h-full rounded-2xl overflow-hidden border border-border/60 dark:border-white/10 bg-card shadow-[0_30px_80px_-30px_rgb(0_0_0/0.45)] flex flex-col">
       {isBrowser && (
         <div className="flex items-center gap-2 px-4 h-9 shrink-0 border-b border-border/60 dark:border-white/10 bg-zinc-100 dark:bg-zinc-900">
-          <span className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
-          <span className="w-2.5 h-2.5 rounded-full bg-yellow-400/80" />
-          <span className="w-2.5 h-2.5 rounded-full bg-green-400/80" />
-          <span className="ml-3 flex-1 max-w-[60%] truncate rounded-md bg-white dark:bg-zinc-800 px-3 py-0.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-            {hostOf(project.links.live || project.links.github)}
+          <span className="flex-1 max-w-[70%] inline-flex items-center gap-1.5 truncate rounded-md bg-white dark:bg-zinc-800 px-3 py-0.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <Lock className="w-3 h-3 shrink-0 opacity-70" aria-hidden />
+            <span className="truncate">{hostOf(project.links.live || project.links.github)}</span>
           </span>
         </div>
       )}
