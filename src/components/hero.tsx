@@ -330,7 +330,7 @@ export default function Hero() {
                                 {/* HIRE ME */}
                                 <MagneticButton>
                                     <button 
-                                        onClick={handleEmailClick}
+                                        onClick={handleEmailClick} data-hush-say="hire" data-hush-hover="hover:hire"
                                         className="relative group overflow-hidden px-4 py-2 rounded-full bg-accent/10 hover:bg-violet-600/20 text-accent dark:text-violet-400 text-xs font-bold transition-colors border border-accent/20"
                                     >
                                         <span className="relative z-10">HIRE_ME</span>
@@ -342,7 +342,7 @@ export default function Hero() {
                                 {personalInfo.phone && (
                                     <MagneticButton>
                                         <button 
-                                            onClick={() => window.location.href = `tel:${personalInfo.phone}`}
+                                            onClick={() => window.location.href = `tel:${personalInfo.phone}`} data-hush-say="call"
                                             className="relative group overflow-hidden px-4 py-2 rounded-full hover:bg-primary/10 text-primary dark:text-primary text-xs font-bold transition-colors border border-transparent hover:border-primary/20"
                                         >
                                             <span className="relative z-10">CALL</span>
@@ -353,7 +353,7 @@ export default function Hero() {
                                 {/* CV */}
                                 <MagneticButton>
                                     <button 
-                                        onClick={handleDownloadResume}
+                                        onClick={handleDownloadResume} data-hush-say="cv"
                                         className="relative group overflow-hidden px-4 py-2 rounded-full hover:bg-accent/10 text-accent dark:text-fuchsia-400 text-xs font-bold transition-colors border border-transparent hover:border-fuchsia-500/20"
                                     >
                                         <span className="relative z-10">CV</span>
@@ -364,7 +364,7 @@ export default function Hero() {
                                 {personalInfo.github && (
                                     <MagneticButton>
                                         <button 
-                                            onClick={() => window.open(personalInfo.github, '_blank')}
+                                            onClick={() => window.open(personalInfo.github, '_blank')} data-hush-say="github"
                                             className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-foreground transition-colors"
                                         >
                                             <Github size={14} />

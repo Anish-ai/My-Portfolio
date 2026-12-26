@@ -15,6 +15,7 @@ import GameHud from "@/components/game/game-hud"
 import GameLibrary from "@/components/game/game-library"
 import KillFeed from "@/components/game/kill-feed"
 import ContactPanel from "@/components/contact-panel"
+import Hush from "@/components/hush/hush"
 
 export default function Home() {
   return (
@@ -36,6 +37,7 @@ export default function Home() {
         <GameLibrary />
         <Footer />
         <ContactPanel />
+        <Hush />
       </main>
     </SmoothScroll>
   )

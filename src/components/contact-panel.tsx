@@ -9,6 +9,7 @@ import { CONTACT_TOPICS, type ContactState, type ContactTopic } from "@/lib/cont
 import { personalInfo } from "@/data/personal-info"
 import { useGameMode } from "@/context/game-mode"
 import { play } from "@/lib/sfx"
+import { hushSignal } from "@/lib/hush/signals"
 import { cn } from "@/lib/utils"
 
 const INITIAL: ContactState = { status: "idle" }
@@ -408,6 +409,7 @@ export default function ContactPanel() {
   )
 
   const onSent = useCallback(() => {
+    hushSignal("contact-sent")
     if (!pendingSnap.current) return
     // Hold the page at its size so the thank-you appears exactly where the glass was.
     if (panelRef.current) panelRef.current.style.minHeight = `${pendingSnap.current.rect.height}px`

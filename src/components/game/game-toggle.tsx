@@ -18,6 +18,7 @@ export default function GameToggle() {
     <motion.button
       type="button"
       onClick={toggle}
+      data-hush="game-toggle"
       aria-pressed={on}
       aria-label={on ? "Leave gaming mode" : "Enter gaming mode"}
       title={on ? "Back to work" : "Gaming mode"}

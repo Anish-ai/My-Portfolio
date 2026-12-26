@@ -1,5 +1,7 @@
 "use client"
 
+import { hushSay } from "@/lib/hush/signals"
+
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import FollowText from "@/components/ui/follow-text"
@@ -94,7 +96,10 @@ export default function Experience() {
                 isEven ? 'md:pr-0 md:mr-auto' : 'md:pl-0 md:ml-auto'
               } pl-14 md:pl-0`}>
                 <motion.div
-                  onClick={() => setExpandedId(isExpanded ? null : exp.id)}
+                  onClick={() => {
+                    if (!isExpanded) hushSay(`exp:${exp.id}`)
+                    setExpandedId(isExpanded ? null : exp.id)
+                  }}
                   whileHover={{ scale: 1.01 }}
                   className="relative group/card cursor-pointer surface bg-card/40 backdrop-blur-md border border-border/50 hover:border-primary/40 rounded-lg overflow-hidden transition-colors duration-300"
                 >

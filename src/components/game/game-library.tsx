@@ -8,6 +8,7 @@ import { MarginNote } from "@/components/ui/scribble"
 import { useGameMode } from "@/context/game-mode"
 import { games, outdoors, valorant, type GameType } from "@/data/games"
 import { openContact } from "@/lib/contact"
+import { hushSignal } from "@/lib/hush/signals"
 import { cn } from "@/lib/utils"
 
 /** Cut-corner panel shape used across gaming mode. */
@@ -49,7 +50,7 @@ function RelationshipMeter() {
 
 function ValorantCard() {
   return (
-    <div className="relative h-full">
+    <div className="relative h-full" data-hush-hover="game:Valorant">
       <div className="relative h-full bg-card border border-border p-6 md:p-8 overflow-hidden" style={{ clipPath: notch(22) }}>
         <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: HATCH }} />
         <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
@@ -85,6 +86,7 @@ function NowPlaying({ game }: { game: GameType }) {
   const reduced = useReducedMotion()
   return (
     <div
+      data-hush-hover={`game:${game.title}`}
       className="relative h-full min-h-[320px] overflow-hidden border border-border text-white"
       style={{ clipPath: notch(22), background: `linear-gradient(135deg, ${game.colors[0]}, #0f1923 70%)` }}
     >
@@ -143,7 +145,7 @@ const shelfItem: Variants = {
 function ShelfCard({ game }: { game: GameType }) {
   const locked = game.status === "wishlist"
   return (
-    <motion.div variants={shelfItem} className="group relative" data-cursor-text={locked ? "Locked" : undefined}>
+    <motion.div variants={shelfItem} className="group relative" data-cursor-text={locked ? "Locked" : undefined} data-hush-hover={`game:${game.title}`}>
       <div
         className="relative aspect-[3/4] overflow-hidden text-white transition-transform duration-300 group-hover:-translate-y-1.5"
         style={{ clipPath: notch(16), background: `linear-gradient(160deg, ${game.colors[0]}, ${game.colors[1]})` }}
@@ -254,7 +256,7 @@ function MountainMap() {
 function OutdoorsQuest() {
   return (
     <div className="relative mt-20">
-      <div className="flex items-end justify-between gap-4 border-b border-border pb-3">
+      <div data-hush-hover="outdoors" className="flex items-end justify-between gap-4 border-b border-border pb-3">
         <h3 className="font-game text-3xl uppercase tracking-wide inline-flex items-center gap-2">
           <Mountain className="w-6 h-6 text-primary" /> Side quest: {outdoors.title}
         </h3>
@@ -387,7 +389,8 @@ export default function GameLibrary() {
           <motion.button
             type="button"
             variants={shelfItem}
-            onClick={() => openContact("Game recommendation")}
+            onClick={() => { openContact("Game recommendation"); hushSignal("recommend") }}
+            data-hush="recommend"
             data-cursor-text="Suggest"
             className="group relative aspect-[3/4] flex flex-col items-center justify-center gap-3 border-2 border-dashed border-border hover:border-primary text-muted-foreground hover:text-primary transition-colors text-center p-4"
           >

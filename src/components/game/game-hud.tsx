@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Volume2, VolumeX } from "lucide-react"
 import { useGameMode } from "@/context/game-mode"
 import { onSfxChange, setSfxEnabled, sfxEnabled } from "@/lib/sfx"
+import { hushSignal } from "@/lib/hush/signals"
 
 /** Measures the real frame rate, sampled twice a second. */
 function useFps(active: boolean) {
@@ -81,7 +82,8 @@ export default function GameHud() {
             </span>
             <button
               type="button"
-              onClick={() => setSfxEnabled(!sound)}
+              onClick={() => { setSfxEnabled(!sound); if (!sound) hushSignal("sfx-on") }}
+              data-hush="sfx"
               aria-pressed={sound}
               aria-label={sound ? "Turn sound effects off" : "Turn sound effects on"}
               data-cursor-text={sound ? "Mute" : "Sound"}

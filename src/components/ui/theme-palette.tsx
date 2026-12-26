@@ -1,5 +1,7 @@
 "use client"
 
+import { hushSignal, hushSay } from "@/lib/hush/signals"
+
 import * as React from "react"
 import { motion } from "framer-motion"
 import { useColor } from "@/context/color-context"
@@ -17,14 +19,18 @@ export default function ThemePalette() {
   const { colorTheme, setColorTheme } = useColor()
 
   return (
-    <div className="flex items-center gap-2 p-1 bg-background/50 backdrop-blur-sm border border-border/50 rounded-full">
+    <div data-hush="palette" className="flex items-center gap-2 p-1 bg-background/50 backdrop-blur-sm border border-border/50 rounded-full">
       {themes.map((theme) => {
         const isActive = colorTheme === theme.name
         
         return (
           <button
             key={theme.name}
-            onClick={() => setColorTheme(theme.name)}
+            onClick={() => {
+              setColorTheme(theme.name)
+              hushSignal("palette")
+              if (theme.name !== colorTheme) hushSay(`palette:${theme.name}`)
+            }}
             className="relative group flex items-center justify-center w-6 h-6 rounded-full transition-all focus:outline-none"
             aria-label={`Switch to ${theme.label} theme`}
           >

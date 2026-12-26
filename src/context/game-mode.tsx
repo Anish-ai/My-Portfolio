@@ -1,5 +1,6 @@
 "use client"
 
+import { hushSignal } from "@/lib/hush/signals"
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { useTheme } from "next-themes"
 import GameTransition from "@/components/game/game-transition"
@@ -46,6 +47,7 @@ export function GameModeProvider({ children }: { children: ReactNode }) {
   const apply = useCallback(
     (next: boolean) => {
       setOn(next)
+      hushSignal(next ? "game-on" : "game-off")
       const root = document.documentElement
       try {
         if (next) {
@@ -95,6 +97,7 @@ export function GameModeProvider({ children }: { children: ReactNode }) {
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
       pos = key === KONAMI[pos] ? pos + 1 : key === KONAMI[0] ? 1 : 0
       if (pos === KONAMI.length) {
+        hushSignal("konami")
         pos = 0
         toggleRef.current()
       }

@@ -201,6 +201,7 @@ export default function Footer() {
                             <button 
                                 type="button"
                                 onClick={() => openContact()}
+                                data-hush="contact"
                                 className="group relative px-6 py-3 bg-foreground text-background font-bold font-mono text-sm tracking-wider uppercase hover:bg-primary transition-colors clip-path-polygon"
                                 style={{ clipPath: "polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%)" }}
                             >

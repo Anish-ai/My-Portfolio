@@ -1,5 +1,7 @@
 "use client"
 
+import { hushSay } from "@/lib/hush/signals"
+
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import {
@@ -283,6 +285,10 @@ function ProjectChapter({ project, index, active, onEnter }: {
  */
 export default function ProjectShowcase() {
   const [active, setActive] = useState(0)
+  const enter = (i: number) => {
+    setActive(i)
+    hushSay(`project:${projects[i].id}`)
+  }
 
   const pick = (i: number) => {
     const el = document.getElementById(`project-${slugOf(projects[i])}`)
@@ -301,7 +307,7 @@ export default function ProjectShowcase() {
       </div>
       <div className="lg:col-span-5">
         {projects.map((p, i) => (
-          <ProjectChapter key={p.id} project={p} index={i} active={i === active} onEnter={setActive} />
+          <ProjectChapter key={p.id} project={p} index={i} active={i === active} onEnter={enter} />
         ))}
       </div>
     </div>

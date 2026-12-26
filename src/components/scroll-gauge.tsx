@@ -1,5 +1,7 @@
 "use client"
 
+import { hushSignal } from "@/lib/hush/signals"
+
 import { useId, useRef, useState, type PointerEvent } from "react"
 import {
   motion,
@@ -69,6 +71,7 @@ export default function ScrollGauge() {
     if (!p.moved) {
       p.moved = true
       setDragging(true)
+      hushSignal("gauge")
     }
     scrubTo(e.clientY)
   }
@@ -99,6 +102,7 @@ export default function ScrollGauge() {
           key="gauge"
           type="button"
           onClick={onClick}
+          data-hush="gauge"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endPress}

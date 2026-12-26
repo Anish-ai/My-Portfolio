@@ -1,5 +1,7 @@
 "use client"
 
+import { hushSay } from "@/lib/hush/signals"
+
 import { useState, type MouseEvent } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import FollowText from "@/components/ui/follow-text"
@@ -182,7 +184,10 @@ export default function Skills() {
             return (
               <motion.button
                 key={category}
-                onClick={() => setActiveCategory(category)}
+                onClick={() => {
+                  if (category !== activeCategory) hushSay(`cat:${category}`)
+                  setActiveCategory(category)
+                }}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 className={`
@@ -214,7 +219,10 @@ export default function Skills() {
               <SkillCard
                 key={skill.name}
                 skill={skill}
-                onClick={setActiveSkill}
+                onClick={(s: SkillType) => {
+                  hushSay(`skill:${s.name}`, s.name)
+                  setActiveSkill(s)
+                }}
                 isActive={activeSkill?.name === skill.name}
                 index={i}
               />

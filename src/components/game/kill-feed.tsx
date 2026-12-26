@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Crosshair, Target, Zap } from "lucide-react"
 import { useGameMode } from "@/context/game-mode"
 import { play } from "@/lib/sfx"
+import { hushSignal } from "@/lib/hush/signals"
 
 type Entry = { id: number; target: string; detail: string; icon: typeof Crosshair; headshot?: boolean }
 
@@ -40,6 +41,7 @@ export default function KillFeed() {
             const id = nextId.current++
             setEntries((e) => [...e.slice(-3), { ...item, id }])
             play("feed")
+            hushSignal("kill-feed")
             timers.push(window.setTimeout(() => setEntries((e) => e.filter((x) => x.id !== id)), LIFETIME))
           }, i * 450)
         )

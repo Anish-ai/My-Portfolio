@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { useMotionPrefs } from "@/hooks/use-motion-prefs"
+import { hushSignal } from "@/lib/hush/signals"
 
 /** Ask the flashlight to switch on or off from anywhere (e.g. a hint button). */
 export function toggleFlashlight() {
@@ -23,6 +24,11 @@ export default function Flashlight() {
   const overlayRef = useRef<HTMLDivElement>(null)
   const pos = useRef({ x: -500, y: -500 })
   const { finePointer } = useMotionPrefs()
+
+  useEffect(() => {
+    if (on) hushSignal("flashlight")
+    window.dispatchEvent(new CustomEvent("flashlight:state", { detail: on }))
+  }, [on])
 
   useEffect(() => {
     if (!finePointer) return

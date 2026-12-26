@@ -1,5 +1,7 @@
 "use client"
 
+import { hushSignal } from "@/lib/hush/signals"
+
 import { useTheme } from "next-themes"
 import { motion, AnimatePresence } from "framer-motion"
 import { Sun, Moon, Cloud, Star } from "lucide-react"
@@ -22,7 +24,8 @@ export default function ThemeToggle() {
 
   return (
     <motion.button
-        onClick={() => setTheme(isDark ? "light" : "dark")}
+        onClick={() => { setTheme(isDark ? "light" : "dark"); hushSignal(isDark ? "theme-light" : "theme-dark") }}
+        data-hush="theme"
         className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-background/30 backdrop-blur-md border border-border/50 overflow-hidden group hover:border-cyan-500/50 transition-colors duration-300"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}

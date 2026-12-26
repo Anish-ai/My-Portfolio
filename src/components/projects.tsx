@@ -1,5 +1,7 @@
 "use client"
 
+import { hushSay } from "@/lib/hush/signals"
+
 import { useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { LayoutPanelLeft, SquareTerminal } from "lucide-react"
@@ -55,7 +57,10 @@ export default function Projects() {
               role="tab"
               type="button"
               aria-selected={view === id}
-              onClick={() => setView(id)}
+              onClick={() => {
+                if (id !== view) hushSay(`view:${id}`)
+                setView(id)
+              }}
               className={cn(
                 "relative inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-colors",
                 view === id ? "text-background" : "text-muted-foreground hover:text-foreground"
