@@ -607,22 +607,32 @@ html[data-game="on"] ::selection {
   color: hsl(var(--primary-foreground));
 }
 
-/* Light-mode backdrop for the ASCII portrait: a pale oval that slowly breathes
-   while a soft highlight drifts across it. */
-@keyframes portrait-breathe {
-  0%, 100% { transform: scale(1); opacity: 0.85; }
-  50% { transform: scale(1.04); opacity: 1; }
+/* Light-mode backdrop for the ASCII portrait: a soft grey blob that slowly
+   morphs and breathes, with a sheen drifting across it. */
+@keyframes portrait-morph {
+  0%, 100% { border-radius: 48% 52% 46% 54% / 55% 50% 50% 45%; transform: scale(1) rotate(0deg); }
+  33% { border-radius: 56% 44% 52% 48% / 48% 56% 44% 52%; transform: scale(1.035) rotate(2deg); }
+  66% { border-radius: 44% 56% 50% 50% / 52% 44% 56% 48%; transform: scale(0.985) rotate(-2deg); }
 }
-@keyframes portrait-drift {
-  0%, 100% { background-position: 30% 20%; }
-  50% { background-position: 70% 60%; }
+@keyframes portrait-sheen {
+  0%, 100% { transform: translate(-18%, -10%); opacity: 0.55; }
+  50% { transform: translate(18%, 12%); opacity: 0.9; }
 }
 .portrait-oval {
-  background:
-    radial-gradient(closest-side, rgba(255, 255, 255, 0.9), transparent 70%) 0 0 / 60% 60% no-repeat,
-    radial-gradient(closest-side, rgb(203 213 225 / 0.75) 0%, rgb(214 222 233 / 0.55) 60%, transparent 100%);
-  animation: portrait-breathe 7s ease-in-out infinite, portrait-drift 11s ease-in-out infinite;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, rgb(226 232 240) 0%, rgb(226 232 240 / 0.9) 45%, rgb(226 232 240 / 0.55) 75%, rgb(226 232 240 / 0) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  animation: portrait-morph 12s ease-in-out infinite;
+}
+.portrait-oval::after {
+  content: "";
+  position: absolute;
+  inset: 10% 15%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), transparent);
+  animation: portrait-sheen 9s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .portrait-oval { animation: none; }
+  .portrait-oval, .portrait-oval::after { animation: none; }
 }

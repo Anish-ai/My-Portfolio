@@ -81,8 +81,8 @@ function inkFor(r: number, g: number, b: number): [number, number, number] {
   // Only pixels that really have colour get boosted; near-greys (black hair,
   // the white tee) would otherwise pick up random rainbow tints from noise.
   const chroma = Math.min(1, Math.max(0, (d - 0.05) / 0.14))
-  const S = Math.min(1, s * 1.6 + 0.08) * chroma
-  const L = 0.2 + l * 0.32
+  const S = Math.min(1, s * 1.8 + 0.1) * chroma
+  const L = 0.1 + l * 0.27
   const q = L < 0.5 ? L * (1 + S) : L + S - L * S
   const p = 2 * L - q
   const f = (t: number) => {
@@ -228,7 +228,7 @@ export default function AsciiPortrait({ variant }: { variant: AsciiVariant }) {
 
     const draw = () => {
       ctx.clearRect(0, 0, W, H)
-      ctx.font = `600 ${font}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`
+      ctx.font = `${light ? 700 : 600} ${font}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`
       ctx.textBaseline = "top"
       const mono = variantRef.current === "mono"
       const [pr, pg, pb] = primary
@@ -279,14 +279,14 @@ export default function AsciiPortrait({ variant }: { variant: AsciiVariant }) {
         let r: number, g: number, b: number, alpha: number
         if (mono) {
           // On paper the theme colour is deepened a little so faint cells still read.
-          const k = light ? 0.62 : 1
+          const k = light ? 0.5 : 1
           r = pr * k; g = pg * k; b = pb * k
-          alpha = (light ? 0.22 + tn * 0.78 : 0.1 + tn * 0.9) * c.a
+          alpha = (light ? 0.35 + tn * 0.65 : 0.1 + tn * 0.9) * c.a
         } else if (light) {
           // Real colours as ink: deepened so skin and the jacket hold their tone on white.
           const [ir, ig, ib] = c.ink
           r = ir; g = ig; b = ib
-          alpha = (0.78 + tn * 0.22) * c.a
+          alpha = (0.88 + tn * 0.12) * c.a
         } else {
           // Real colours, lifted so dark skin and hair stay readable on black.
           r = Math.min(255, c.r * 1.08 + 12)

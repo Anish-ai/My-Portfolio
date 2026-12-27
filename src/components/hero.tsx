@@ -370,7 +370,7 @@ export default function Hero() {
                {/* Soft pool of page colour so the floating shapes don't show through the text */}
                <div aria-hidden className="absolute inset-x-[-10%] top-[5%] bottom-0 rounded-full bg-[radial-gradient(closest-side,hsl(var(--background))_60%,transparent)]" />
                {/* Light mode only: a pale breathing oval behind the head and shoulders */}
-               <div aria-hidden className="portrait-oval dark:hidden absolute left-[4%] right-[4%] top-[8%] bottom-[2%] rounded-[50%]" />
+               <div aria-hidden className="portrait-oval dark:hidden absolute left-[8%] right-[8%] top-[6%] bottom-[4%]" />
                {introDone && (
                  <MarginNote arrow="down-right" rotate={-8} delay={1.6} className="hidden md:inline-flex absolute left-0 top-20 z-40">
                    hi, that&apos;s me!
