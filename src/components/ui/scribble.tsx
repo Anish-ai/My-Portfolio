@@ -7,13 +7,18 @@ import { cn } from "@/lib/utils"
 /** The "pen" colour for hand-drawn marks: warm against the neon UI, readable in both themes. */
 export const PEN = "text-amber-600 dark:text-amber-300"
 
+// The server can't know about reduced motion, so the first render always starts
+// hidden (same markup on both sides, no hydration mismatch); reduced motion
+// just makes the reveal instant.
 function useDraw(delay = 0) {
   const reduced = useReducedMotion()
   return {
-    initial: { pathLength: reduced ? 1 : 0, opacity: reduced ? 1 : 0 },
+    initial: { pathLength: 0, opacity: 0 },
     whileInView: { pathLength: 1, opacity: 1 },
     viewport: { once: true, margin: "-40px" },
-    transition: { pathLength: { duration: 0.9, ease: "easeInOut", delay }, opacity: { duration: 0.01, delay } },
+    transition: reduced
+      ? { duration: 0 }
+      : { pathLength: { duration: 0.9, ease: "easeInOut", delay }, opacity: { duration: 0.01, delay } },
   } as const
 }
 
@@ -112,10 +117,10 @@ export function MarginNote({ children, className, arrow, arrowFirst, rotate = -4
   const text = (
     <motion.span
       className={cn("font-hand text-lg md:text-xl", wrap ? "leading-tight" : "leading-none whitespace-nowrap")}
-      initial={reduced ? false : { opacity: 0, y: 4 }}
+      initial={{ opacity: 0, y: 4 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.5, delay: delay + 0.5 }}
+      transition={reduced ? { duration: 0 } : { duration: 0.5, delay: delay + 0.5 }}
     >
       {children}
     </motion.span>

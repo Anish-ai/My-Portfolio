@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState, useCallback } from "react"
 import { openContact } from "@/lib/contact"
-import { motion, useSpring, useTransform, useMotionValue, useMotionTemplate, MotionValue } from "framer-motion"
+import { motion, useSpring, useTransform, useMotionValue, MotionValue } from "framer-motion"
+import dynamic from "next/dynamic"
 import Typed from "typed.js"
-import Image from "next/image"
 import { personalInfo } from "@/data/personal-info"
 import { Crosshair, Activity, Github } from "lucide-react"
 import { Link as ScrollLink } from "react-scroll"
@@ -15,6 +15,9 @@ import { useGSAP } from "@gsap/react"
 import { isIntroDone } from "./intro-greeting"
 import LiveStatus from "./live-status"
 import { MarginNote } from "./ui/scribble"
+
+// Canvas only, so it renders in the browser.
+const AsciiPortrait = dynamic(() => import("./ascii-portrait"), { ssr: false })
 
 // Robust DisplayValue component that updates text directly via ref
 const DisplayValue = ({ value }: { value: MotionValue<number> }) => {
@@ -44,7 +47,6 @@ const DisplayValue = ({ value }: { value: MotionValue<number> }) => {
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null)
   const typedEl = useRef<HTMLSpanElement>(null)
-  const profileImageRef = useRef(null)
   const collabHubRef = useRef<HTMLDivElement>(null)
   const [isMounted, setIsMounted] = useState(false)
   const [isMonitorExpanded, setIsMonitorExpanded] = useState(false)
@@ -87,31 +89,14 @@ export default function Hero() {
     if (introDone) scrambleText();
   }, [scrambleText, introDone]);
 
-  /* Tech Spotlight Logic */
-  const imgX = useMotionValue(0);
-  const imgY = useMotionValue(0);
-  const maskSize = useSpring(0, { stiffness: 400, damping: 30 }); // Start at 0 (Closed hole = Full Grayscale)
-  const [isHoveringImage, setIsHoveringImage] = useState(false);
-  
-  // Mask Logic: Hole at cursor. 
-  // transparent 0 -> transparent maskSize = Hole.
-  // black maskSize + 20 -> black = Opaque Mask (Grayscale visible).
-  const maskImage = useMotionTemplate`radial-gradient(circle at ${imgX}px ${imgY}px, transparent 0px, transparent ${maskSize}px, black ${maskSize}px)`; // Sharp edge for tech look
-
-  const handleImageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-      const rect = e.currentTarget.getBoundingClientRect()
-      imgX.set(e.clientX - rect.left)
-      imgY.set(e.clientY - rect.top)
-      setIsHoveringImage(true)
-      maskSize.set(100)
-  }
-
-  const handleImageMouseLeave = () => {
-      setIsHoveringImage(false)
-      maskSize.set(0)
-  }
-
-  // 1. RAW Mouse Values (For the Text Display - Screen Coordinates)
+  const [avatarStyle, setAvatarStyle] = useState<"mono" | "color">("color");
+  useEffect(() => {
+    if (localStorage.getItem("ascii-style") === "mono") setAvatarStyle("mono")
+  }, []);
+  const pickAvatarStyle = (v: "mono" | "color") => {
+    setAvatarStyle(v)
+    localStorage.setItem("ascii-style", v)
+  };
 
   // 1. RAW Mouse Values (For the Text Display - Screen Coordinates)
   const rawMouseX = useMotionValue(0)
@@ -125,10 +110,6 @@ export default function Hero() {
   const springX = useSpring(mouseX, { stiffness: 50, damping: 20 })
   const springY = useSpring(mouseY, { stiffness: 50, damping: 20 })
 
-  // Tech Rotations based on spring physics
-  const rotateX = useTransform(springY, [-500, 500], [20, -20])
-  const rotateY = useTransform(springX, [-500, 500], [-20, 20])
-  
   // HUD Elements parallax
   const hudX = useTransform(springX, [-500, 500], [15, -15])
   const invHudX = useTransform(hudX, (x) => -x)
@@ -378,115 +359,48 @@ export default function Hero() {
              </div>
           </div>
 
-          {/* Right Content - TECH 3D Image */}
+          {/* Right Content - me, drawn in text */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{ duration: 0.8 }}
-            className="md:w-1/2 flex justify-center perspective-1000"
-            style={{
-               rotateX: rotateX,
-               rotateY: rotateY,
-            }}
+            className="md:w-1/2 flex justify-center md:justify-start lg:-ml-10"
           >
-            <div ref={profileImageRef} className="relative w-56 h-56 md:w-72 md:h-72 flex items-center justify-center">
+            <div className="relative w-[330px] h-[380px] md:w-[500px] md:h-[580px]">
+               {/* Soft pool of page colour so the floating shapes don't show through the text */}
+               <div aria-hidden className="absolute inset-x-[-10%] top-[5%] bottom-0 rounded-full bg-[radial-gradient(closest-side,hsl(var(--background))_60%,transparent)]" />
+               {/* Light mode only: a pale breathing oval behind the head and shoulders */}
+               <div aria-hidden className="portrait-oval dark:hidden absolute left-[4%] right-[4%] top-[8%] bottom-[2%] rounded-[50%]" />
                {introDone && (
-                 <MarginNote arrow="down-right" rotate={-8} delay={1.6} className="hidden md:inline-flex absolute -left-44 -top-10 z-40">
+                 <MarginNote arrow="down-right" rotate={-8} delay={1.6} className="hidden md:inline-flex absolute left-0 top-20 z-40">
                    hi, that&apos;s me!
                  </MarginNote>
                )}
-               
-               {/* Tech Reticle Ring */}
-               <motion.div 
-                className="absolute w-[130%] h-[130%] border border-primary/20 rounded-full"
-                animate={{ rotate: 180 }}
-                transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+
+               {/* Fade the cut-off at the chest so the bust melts into the page */}
+               <div
+                 className="absolute inset-0"
+                 style={{
+                   maskImage: "linear-gradient(to bottom, black 70%, transparent 98%)",
+                   WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 98%)",
+                 }}
                >
-                   <div className="absolute top-0 left-1/2 w-2 h-2 bg-primary -translate-x-1/2 -translate-y-1/2 opacity-50" />
-                   <div className="absolute bottom-0 left-1/2 w-2 h-2 bg-primary -translate-x-1/2 translate-y-1/2 opacity-50" />
-               </motion.div>
-
-               {/* Inner Dashed Ring - Reacts to Mouse X */}
-
-               {/* Inner Dashed Ring - Thicker & Wider Spacing (SVG) */}
-
-
-               {/* Target Brackets */}
-               <div className="absolute -inset-4 border border-foreground/5 rounded-xl pointer-events-none">
-                   <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-primary" />
-                   <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-primary" />
-                   <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-primary" />
-                   <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-primary" />
-                   <div className="absolute top-1/2 left-0 -translate-x-3 w-2 h-2 bg-primary animate-pulse" />
+                 <AsciiPortrait variant={avatarStyle} />
                </div>
 
-               {/* Main Profile Container with Tech Reveal */}
-               <div 
-                  className="w-full h-full relative z-10 bg-card border-2 border-primary/50 shadow-[0_0_30px_var(--primary)] shadow-primary/40 overflow-hidden rounded-full group/profile cursor-crosshair"
-                  onMouseMove={handleImageMouseMove}
-                  onMouseLeave={handleImageMouseLeave}
-               >
-                   {/* Layer 1 (Bottom): Full Color Image (The Prize) */}
-                  <div className="relative w-full h-full">
-                    <Image
-                        src={personalInfo.profileImage}
-                        alt={personalInfo.name}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover/profile:scale-110"
-                        priority
-                    />
-                  </div>
-
-                  {/* Layer 2 (Top): Grayscale Image (The Mask/Curtain) */}
-                  {/* Visual: Grayscale + Dimmed. */}
-                  {/* Mask: Hole (transparent) reveals Layer 1. Solid (black) keeps Layer 2 visible. */}
-                  <motion.div 
-                    className="absolute inset-0 z-20 pointer-events-none"
-                    style={{ maskImage, WebkitMaskImage: maskImage }}
-                  >
-                        {/* The Grayscale Image itself */}
-                       <div className="relative w-full h-full grayscale brightness-75 contrast-125">
-                            <Image
-                                src={personalInfo.profileImage}
-                                alt="Locked"
-                                fill
-                                className="object-cover transition-transform duration-500 group-hover/profile:scale-110" // Sync transform
-                                priority
-                            />
-                       </div>
-
-                      {/* Grid Pattern Overlay on the Grayscale layer */}
-                      <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-40 mix-blend-overlay" />
-                      
-                      {/* Flex center for LOCKED text when hole is closed (or nearly closed) */}
-
-                  </motion.div>
-
-                  {/* Layer 3: Scanner UI (Follows mouse) */}
-                  {isHoveringImage && (
-                    <motion.div 
-                        className="absolute w-20 h-20 border border-primary/80 rounded-full z-30 pointer-events-none shadow-[0_0_15px_var(--primary)] shadow-primary/50"
-                        style={{ x: imgX, y: imgY, left: -40, top: -40 }} // Center the 80px circle on mouse
+               <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-30 flex items-center text-[10px] font-mono bg-background/80 backdrop-blur border border-primary/30 rounded overflow-hidden">
+                  {(["mono", "color"] as const).map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => pickAvatarStyle(v)}
+                      aria-pressed={avatarStyle === v}
+                      className={`px-2 py-0.5 uppercase tracking-wider transition-colors ${avatarStyle === v ? "bg-primary text-primary-foreground" : "text-primary/70 hover:text-primary"}`}
                     >
-                         {/* Crosshair lines */}
-                        <div className="absolute top-1/2 left-0 w-full h-[1px] bg-primary/50" />
-                        <div className="absolute left-1/2 top-0 h-full w-[1px] bg-primary/50" />
-                    </motion.div>
-                  )}
-                  
-                  {/* Scanner Line */}
-                  <motion.div
-                     className="absolute w-full h-[2px] bg-primary shadow-[0_0_10px_var(--primary)] opacity-0 group-hover/profile:opacity-100"
-                     animate={{ top: ["0%", "100%", "0%"] }}
-                     transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-                  />
-               </div>  
-                 {/* Digital Glitch Overlay */}
-                 <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-30 mix-blend-overlay" />
-                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px] font-mono text-primary bg-background/80 px-2 rounded">
-                    TRACKING ACTIVE
-                 </div>
-
+                      {v}
+                    </button>
+                  ))}
+               </div>
             </div>
           </motion.div>
         </div>
